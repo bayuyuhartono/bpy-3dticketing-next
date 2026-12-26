@@ -6,7 +6,7 @@ import { jxVenue } from "@/lib/venues/jx/venue";
 import { BookingProvider, useBooking } from "@/components/booking/booking-context";
 import { CheckoutDialog } from "@/components/booking/checkout-dialog";
 import { BlockPanel, BookingPanel, CategoryList } from "@/components/booking/panel";
-import { SeatViewBar, StageCanvas, StageStatus, type SceneLoader } from "@/components/booking/stage";
+import { SeatViewBar, StageCanvas, StageNav, StageStatus, type SceneLoader } from "@/components/booking/stage";
 import styles from "@/components/booking/booking.module.css";
 import { loadHumans } from "@/lib/venues/human";
 import { loadLogo } from "@/lib/venues/logo";
@@ -34,11 +34,11 @@ function Tools() {
   const { state, actions } = useBooking();
   return (
     <div className={styles.tools}>
-      <div role="group" aria-label="Sudut pandang">
+      <StageNav label="Sudut pandang">
         {PLACES.map(([place, label]) => (
-          <button key={place} aria-pressed={!state.block && state.place === place} onClick={() => actions.visit(place)}>{label}</button>
+          <button key={place} aria-pressed={state.place === place} onClick={() => actions.visit(place)}>{label}</button>
         ))}
-      </div>
+      </StageNav>
       <div role="group" aria-label="Suasana">
         <button aria-pressed={state.night} onClick={actions.toggleNight}>Mode konser</button>
       </div>

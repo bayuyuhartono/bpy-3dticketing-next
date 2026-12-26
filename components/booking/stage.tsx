@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useEffectEvent, useRef } from "react";
+import { useEffect, useEffectEvent, useRef, type ReactNode } from "react";
 import type { CreateScene } from "@/lib/engine";
 import { describeSeat } from "@/lib/booking/store";
 import { useBooking } from "./booking-context";
@@ -87,6 +87,17 @@ export function StageStatus({ loading, hint }: { loading: string; hint: string }
       ) : null}
       {state.status === "ready" && !state.hintSeen ? <p className={styles.hint}>{hint}</p> : null}
     </>
+  );
+}
+
+/** Kiri atas panggung: pilihan sudut pandang, atau jalan pulang ke denah saat blok terbuka. */
+export function StageNav({ label, children }: { label: string; children?: ReactNode }) {
+  const { state, actions } = useBooking();
+  if (!state.block && !children) return null;
+  return (
+    <div role="group" aria-label={state.block ? "Navigasi" : label}>
+      {state.block ? <button onClick={actions.home}>← Kembali ke denah</button> : children}
+    </div>
   );
 }
 

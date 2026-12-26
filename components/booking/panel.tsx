@@ -68,6 +68,7 @@ export function BlockPanel({ block, swatch, children }: { block: string; swatch:
 
   return (
     <div className={styles.block}>
+      <button className={styles.back} onClick={actions.home}>← Denah</button>
       <div className={styles.row}>
         <h2>{venue.blockTitle(block)}</h2>
         <button className={styles.ghost} aria-label={`${venue.unit} sebelumnya`} onClick={() => actions.stepBlock(-1)}>‹</button>
@@ -99,7 +100,6 @@ export function BlockPanel({ block, swatch, children }: { block: string; swatch:
           <span><i style={{ background: "var(--pick)" }} />Pilihanmu</span>
         </div>
       )}
-      <button className={`${styles.ghost} ${styles.back}`} onClick={actions.home}>Kembali ke denah</button>
     </div>
   );
 }

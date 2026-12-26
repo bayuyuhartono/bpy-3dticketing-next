@@ -9,7 +9,7 @@ import { loadLogo } from "@/lib/venues/logo";
 import { BookingProvider, useBooking } from "@/components/booking/booking-context";
 import { CheckoutDialog } from "@/components/booking/checkout-dialog";
 import { BlockPanel, BookingPanel, CategoryList } from "@/components/booking/panel";
-import { SeatViewBar, StageCanvas, StageStatus, type SceneLoader } from "@/components/booking/stage";
+import { SeatViewBar, StageCanvas, StageNav, StageStatus, type SceneLoader } from "@/components/booking/stage";
 import styles from "@/components/booking/booking.module.css";
 
 const loadScene: SceneLoader = () =>
@@ -35,9 +35,9 @@ function Tools() {
   const { state, actions } = useBooking();
   return (
     <div className={styles.tools}>
-      <div role="group" aria-label="Kamera">
+      <StageNav label="Kamera">
         <button onClick={actions.home}>Seluruh stadion</button>
-      </div>
+      </StageNav>
       <div role="group" aria-label="Tampilan">
         <button aria-pressed={state.roofOn} onClick={actions.toggleRoof}>Atap</button>
         <button aria-pressed={state.night} onClick={actions.toggleNight}>Malam</button>

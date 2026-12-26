@@ -84,7 +84,8 @@
 
 /* blok terpilih: judul laga dan catatan disembunyikan supaya kontrol muat */
 .inBlock .fixture, .inBlock .disclaimer { display: none; }
-.block { padding: 16px 20px 20px; }
+.block { padding: 6px 20px 20px; }
+.root .back { display: block; padding: 0; font-size: 14px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .row { display: flex; align-items: stretch; }
 .root .block h2 { flex: 1; align-self: center; font-size: 44px; }
 .root .ghost { border: 1px solid var(--ink); padding: 0 16px; font-weight: 700; }
@@ -113,7 +114,6 @@
 .qty { display: grid; place-items: center; min-width: 40px !important; border-block: 1px solid var(--ink); font-size: 18px; font-weight: 800; }
 .picker > .main { margin-left: 8px; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--mut); margin: 14px 0; }
-.instruction + .picker + .back { margin-top: 14px; }
 .legend i { display: inline-block; width: 11px; height: 11px; margin-right: 6px; }
 .legend .available { width: 30px; }
 .legend .sold { background: var(--sold); }
@@ -179,6 +179,7 @@
   .category i { grid-row: span 2; }
   .category span { font-size: 11.5px; }
   .block { padding: 10px 14px 14px; }
+  .root .back { display: none; }
   .root .block h2 { font-size: 28px; }
   .facts { margin: 8px 0; padding: 8px 0; }
   .meter, .instruction { display: none; }

@@ -105,6 +105,22 @@ export function createBookingStore(venue: Venue) {
       if (start === null) return set({ message: `Tidak ada ${qty} kursi berjejer di sini, coba ${venue.unit} lain.` });
       set({ cart: [...cart, ...Array.from({ length: qty }, (_, j) => ({ block, index: start + j }))], message: "" });
     },
+    /** Isi keranjang dari penyimpanan; kursi yang tidak dikenal, sudah terjual, atau dobel dibuang. */
+    restoreCart(saved: unknown) {
+      if (!Array.isArray(saved)) return;
+      const seen = new Set<string>();
+      const cart = saved.flatMap((item): SeatRef[] => {
+        try {
+          const { block, index } = item as SeatRef, id = `${block}/${index}`;
+          if (seen.has(id) || getSeat(venue, { block, index }).sold) return [];
+          seen.add(id);
+          return [{ block, index }];
+        } catch {
+          return [];
+        }
+      });
+      if (cart.length) set({ cart: cart.slice(0, MAX_SEATS) });
+    },
     remove(seat: SeatRef) {
       const wasViewing = state.seatView === seat;
       set({ cart: state.cart.filter((c) => c !== seat), message: "" });
