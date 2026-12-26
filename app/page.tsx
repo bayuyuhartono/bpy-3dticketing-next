@@ -42,11 +42,11 @@ export default function VenuePicker() {
   return (
     <main className={styles.page}>
       <header className={styles.masthead}>
-        <div className={styles.brand}>
-          <StagyLogo className={styles.logo} />
+        <StagyLogo className={styles.logo} />
+        <div>
           <h1>Mau nonton di mana?</h1>
+          <p>Proyek portofolio, bukan situs tiket resmi. Acara, harga, dan kursinya cuma contoh.</p>
         </div>
-        <p>Proyek portofolio, bukan situs tiket resmi. Acara, harga, dan kursinya cuma contoh.</p>
       </header>
       <ul className={styles.venues}>
         {VENUES.map(({ href, sport, match, image, theme, from }) => (

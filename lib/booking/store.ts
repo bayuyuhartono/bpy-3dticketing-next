@@ -10,6 +10,9 @@ export const describeSeat = (venue: Venue, ref: SeatRef) => {
 };
 export const totalOf = (venue: Venue, cart: readonly SeatRef[]) => rupiah(cart.reduce((sum, c) => sum + venue.priceOf(c.block), 0));
 
+/** posisi laci panel di HP */
+export type SheetSnap = "low" | "mid" | "high";
+
 export interface BookingState {
   cart: readonly SeatRef[];
   block: string | null;
@@ -25,6 +28,7 @@ export interface BookingState {
   name: string;
   status: "loading" | "ready" | "unsupported";
   hintSeen: boolean;
+  sheet: SheetSnap;
 }
 
 /** Yang dibutuhkan store dari tampilan 3D. */
@@ -33,17 +37,19 @@ export interface StadiumView {
   flyHome(place: string): void;
   flyToBlock(id: string): void;
   flyToSeat(ref: SeatRef): void;
+  /** `px` bagian bawah layar yang tertutup laci; `live` = sedang ditarik */
+  setCover(px: number, live: boolean): void;
 }
 
 export const createInitialState = (venue: Venue): BookingState => ({
   cart: [], block: null, place: venue.startPlace, seatView: null, filter: null, qty: 2, message: "",
-  roofOn: true, night: false, checkout: null, name: "", status: "loading", hintSeen: false,
+  roofOn: true, night: false, checkout: null, name: "", status: "loading", hintSeen: false, sheet: "mid",
 });
 
 export function createBookingStore(venue: Venue) {
   const initialState = createInitialState(venue);
   let state = initialState;
-  let view: StadiumView | null = null;
+  let view: StadiumView | null = null, cover = 0;
   const listeners = new Set<() => void>();
 
   const set = (patch: Partial<BookingState>) => {
@@ -54,20 +60,20 @@ export function createBookingStore(venue: Venue) {
   const overLimit = `Maksimal ${MAX_SEATS} tiket sekali pesan.`;
 
   const open = (block: string) => {
-    set({ block, seatView: null, message: "" });
+    set({ block, seatView: null, message: "", sheet: "mid" });
     view?.flyToBlock(block);
   };
   const visit = (place: string) => {
-    set({ place, block: null, seatView: null, message: "" });
+    set({ place, block: null, seatView: null, message: "", sheet: "mid" });
     view?.flyHome(place);
   };
   const home = () => visit(venue.backPlace);
   const viewSeat = (seat: SeatRef) => {
-    set({ block: seat.block, seatView: seat });
+    set({ block: seat.block, seatView: seat, sheet: "low" });
     view?.flyToSeat(seat);
   };
   const leave = () => {
-    set({ seatView: null });
+    set({ seatView: null, sheet: "mid" });
     if (state.block) view?.flyToBlock(state.block);
   };
 
@@ -145,6 +151,7 @@ export function createBookingStore(venue: Venue) {
     toggleNight: () => set({ night: !state.night }),
     openCheckout: () => set({ checkout: "form" }),
     closeCheckout: () => set({ checkout: null }),
+    setSheet: (sheet: SheetSnap) => set({ sheet }),
     setName: (name: string) => set({ name }),
     issueTicket: () => set({ checkout: "ticket" }),
     finishOrder() {
@@ -166,6 +173,11 @@ export function createBookingStore(venue: Venue) {
     initialState,
     actions,
     getState: () => state,
+    getCover: () => cover,
+    setCover(px: number, live: boolean) {
+      cover = px;
+      view?.setCover(px, live);
+    },
     subscribe(listener: () => void) {
       listeners.add(listener);
       return () => void listeners.delete(listener);
@@ -173,6 +185,7 @@ export function createBookingStore(venue: Venue) {
     /** Sambungkan tampilan 3D; kamera langsung disamakan dengan state saat ini. */
     attach(next: StadiumView) {
       view = next;
+      next.setCover(cover, false);
       next.render(state);
       if (state.seatView) next.flyToSeat(state.seatView);
       else if (state.block) next.flyToBlock(state.block);

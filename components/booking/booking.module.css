@@ -63,6 +63,9 @@
 .body { flex: 1; overflow-y: auto; }
 .disclaimer { margin: 0; padding: 8px 20px max(8px, env(safe-area-inset-bottom)); border-top: 1px solid var(--rule); font-size: 11.5px; line-height: 1.35; color: var(--mut); }
 
+/* hanya di HP, lihat bagian bawah */
+.grip, .peek { display: none; }
+
 /* denah dan kategori */
 .map { display: block; width: 100%; height: auto; max-height: 31vh; padding: 14px 20px; }
 .map .seatBlock { cursor: pointer; stroke: var(--paper); stroke-width: 1.3; transition: opacity .2s; }
@@ -156,11 +159,22 @@
 .done { width: 100%; margin-top: 18px; }
 
 @media (max-width: 760px) {
-  .panel { left: 0; width: auto; top: auto; height: 58%; border-left: 0; border-top: 1px solid var(--ink); }
-  .stage { right: 0; bottom: 58%; }
+  /* laci: --sheet diisi dari sheet.ts */
+  .panel { left: 0; width: auto; top: auto; height: var(--sheet, 56%); overflow: hidden; border-left: 0; border-top: 1px solid var(--ink); touch-action: none; transition: height .3s cubic-bezier(.2, .8, .2, 1); }
+  .panel[data-dragging] { transition: none; }
+  .panel[data-scroll] .body, .cart { touch-action: pan-y; }
+  .head, .foot { flex: none; }
+  .inBlock .head { display: none; }
+  .body { overscroll-behavior: contain; }
+  .root .grip { display: grid; place-items: center; flex: none; width: 100%; min-height: 26px; background: var(--band); }
+  .inBlock .grip { background: var(--paper) !important; }
+  .grip::before { content: ""; width: 44px; height: 4px; background: currentColor; opacity: .45; }
+  .panel:not(.inBlock) .grip { color: var(--band-ink); }
+  .stage { right: 0; }
   .tools { left: 8px; right: 8px; top: 8px; gap: 6px; }
   .root .tools button { padding: 0 10px; font-size: 13px; }
-  .pov { left: 8px; right: 8px; bottom: calc(58% + 8px); }
+  .pov { left: 8px; right: 8px; bottom: calc(var(--sheet, 56%) + 8px); transition: bottom .3s cubic-bezier(.2, .8, .2, 1); }
+  .pov:has(~ .panel[data-dragging]) { transition: none; }
   .pov p { font-size: 13px; padding: 0 10px; }
   .root .pov button { font-size: 13px; padding: 0 12px; }
   .headBar { padding: 0 14px; }
@@ -173,19 +187,25 @@
   .when { margin-top: 2px !important; font-size: 11.5px; }
   .disclaimer { display: none; }
   .map { max-height: 148px; padding: 6px 0; }
-  .legend { margin: 8px 0; }
+  .legend { margin: 8px 0 0; }
   .categories { display: grid; grid-template-columns: 1fr 1fr; }
   .root .category { grid-template-columns: 6px 1fr; column-gap: 8px; row-gap: 0; min-height: 44px; font-size: 13px; line-height: 1.25; }
   .category i { grid-row: span 2; }
   .category span { font-size: 11.5px; }
-  .block { padding: 10px 14px 14px; }
+  .block { padding: 0 14px 12px; }
   .root .back { display: none; }
   .root .block h2 { font-size: 28px; }
-  .facts { margin: 8px 0; padding: 8px 0; }
+  .facts { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 10px; margin: 6px 0; padding: 0; border: 0; }
+  .facts .muted { font-size: 12.5px; }
   .meter, .instruction { display: none; }
   .price { font-size: 20px; }
   .foot { padding: 0 14px max(8px, env(safe-area-inset-bottom)); }
-  .cart { max-height: 84px; }
+  .cart { display: none; max-height: 42dvh; }
+  .panel[data-sheet="high"] .cart { display: block; }
+  .summary { position: relative; flex: 1; }
+  .root .peek { display: block; position: absolute; inset: 0; width: 100%; }
+  .summary:has(.peek) .count::after { content: ""; display: inline-block; width: 7px; height: 7px; margin: 0 0 0 8px; border: solid currentColor; border-width: 2px 0 0 2px; rotate: 45deg; translate: 0 2px; }
+  .panel[data-sheet="high"] .count::after { rotate: 225deg; translate: 0 -3px; }
   .sum { padding-top: 8px; }
   .total { font-size: 22px; }
   .sum .main { min-height: 44px !important; }

@@ -1,26 +1,29 @@
 "use client";
 
 import Link from "next/link";
-import { useLayoutEffect, useRef, type ReactNode } from "react";
+import { useLayoutEffect, type ReactNode } from "react";
 import { StagyLogo } from "@/components/brand/stagy-logo";
 import { rupiah } from "@/lib/booking/random";
 import { useBooking } from "./booking-context";
 import { MatchName } from "./match-name";
 import { Cart } from "./cart";
+import { useSheet } from "./sheet";
 import styles from "./booking.module.css";
 
 /** Panel samping: judul laga, isi (denah atau blok terpilih), lalu keranjang. */
 export function BookingPanel({ children }: { children: ReactNode }) {
-  const { state, meta } = useBooking();
+  const { state, actions, meta } = useBooking();
   const { match } = meta.venue;
-  const bodyRef = useRef<HTMLDivElement>(null);
+  const { panelRef, bodyRef, contentRef, handlers } = useSheet();
+  const closed = state.sheet === "low";
 
   useLayoutEffect(() => {
     if (state.block) bodyRef.current!.scrollTop = 0;
-  }, [state.block]);
+  }, [state.block, bodyRef]);
 
   return (
-    <aside className={`${styles.panel} ${state.block ? styles.inBlock : ""}`}>
+    <aside ref={panelRef} className={`${styles.panel} ${state.block ? styles.inBlock : ""}`} {...handlers}>
+      <button className={styles.grip} aria-expanded={!closed} aria-label={closed ? "Buka panel" : "Tutup panel"} onClick={() => actions.setSheet(closed ? "mid" : "low")} />
       <header className={styles.head}>
         <div className={styles.headBar}>
           <StagyLogo className={styles.brand} onDark />
@@ -37,7 +40,9 @@ export function BookingPanel({ children }: { children: ReactNode }) {
           <p className={styles.when}>{match.weekday}, {match.day} {match.month} {match.year} · {match.time} WIB<br />{match.venue}</p>
         </div>
       </header>
-      <div ref={bodyRef} className={styles.body}>{children}</div>
+      <div ref={bodyRef} className={styles.body}>
+        <div ref={contentRef}>{children}</div>
+      </div>
       <Cart />
       <p className={styles.disclaimer}>Proyek portofolio, bukan situs tiket resmi. Acara, harga, dan kursinya cuma contoh.</p>
     </aside>

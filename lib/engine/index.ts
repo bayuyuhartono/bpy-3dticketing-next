@@ -52,6 +52,7 @@ export interface EngineOptions extends SceneContext {
   /** elemen yang menampung canvas dan menerima input pointer */
   stage: HTMLElement;
   tooltip: HTMLElement;
+  /** px bawah yang tertutup laci */ cover: number;
   onPickBlock(id: string): void;
   onPickSeat(index: number): void;
   onInteract(): void;
@@ -62,7 +63,7 @@ export interface Engine extends StadiumView {
   dispose(): void;
 }
 
-export function createEngine({ venue, createScene, stage, tooltip, renderer, font, onPickBlock, onPickSeat, onInteract }: EngineOptions): Engine {
+export function createEngine({ venue, createScene, stage, tooltip, renderer, font, cover, onPickBlock, onPickSeat, onInteract }: EngineOptions): Engine {
   const still = matchMedia("(prefers-reduced-motion:reduce)").matches;
   let state = createInitialState(venue);
 
@@ -79,15 +80,28 @@ export function createEngine({ venue, createScene, stage, tooltip, renderer, fon
 
   /* ---------- Kamera ---------- */
   let W = 0, H = 0;
-  const viewport = (): Size => ({ width: stage.clientWidth, height: stage.clientHeight });
+  /* Kanvas tetap setinggi layar; `covered` adalah bagian bawah di balik laci, dan bidikan dipusatkan ke sisanya. */
+  let covered = cover, coverGoal = cover, wide = 0;
+  const viewport = (): Size => ({ width: stage.clientWidth, height: Math.max(80, stage.clientHeight - coverGoal) });
+  const project = () => {
+    const seen = Math.max(80, H - covered), aspect = W / seen, half = Math.tan(T.MathUtils.degToRad(fov / 2));
+    /* di layar tegak, pandangan kursi dilebarkan supaya sisi kiri-kanannya tidak terpotong */
+    const wider = half * Math.max(1, 0.8 / aspect);
+    cam.fov = T.MathUtils.radToDeg(2 * Math.atan(half + (wider - half) * wide));
+    cam.aspect = aspect;
+    if (covered) cam.setViewOffset(W, seen, 0, 0, W, H);
+    else if (cam.view) cam.clearViewOffset();
+    cam.updateProjectionMatrix();
+    /* yang di balik laci tidak perlu diwarnai */
+    renderer.setScissor(0, H - seen, W, seen);
+    renderer.setScissorTest(covered > 0);
+  };
   const size = () => {
     if (!stage.clientWidth || !stage.clientHeight) return;
     W = stage.clientWidth;
     H = stage.clientHeight;
     renderer.setSize(W, H);
     post.setSize(W, H);
-    cam.aspect = W / H;
-    cam.updateProjectionMatrix();
     dirty = true;
   };
   size();
@@ -100,6 +114,8 @@ export function createEngine({ venue, createScene, stage, tooltip, renderer, fon
     pos.copy(start.pos);
     look.copy(start.look);
   }
+  /** bidikan terakhir, untuk dihitung ulang saat tinggi laci berubah; kosong kalau pengguna sudah menggeser kamera */
+  let aim: (() => Shot) | null = null;
   const go = ({ pos: p, look: l, mode: nextMode = "orbit", fov: f = 42 }: Shot) => {
     spin = false;
     onInteract();
@@ -111,6 +127,22 @@ export function createEngine({ venue, createScene, stage, tooltip, renderer, fon
       fly = null;
     } else fly = { p0: pos.clone(), l0: look.clone(), f0: fov, p, l, f, t: 0 };
     dirty = true;
+  };
+  const shoot = (next: () => Shot) => {
+    aim = next;
+    go(next());
+  };
+  const setCover = (px: number, live: boolean) => {
+    const changed = px !== coverGoal;
+    coverGoal = px;
+    if (live || still) covered = px;
+    dirty = true;
+    if (live || !changed || !aim) return;
+    if (fly && fly.t < 0.1) {
+      const { pos: p, look: l } = aim();
+      fly.p = p;
+      fly.l = l;
+    } else go(aim());
   };
 
   /* ---------- Warna kursi dan pin ---------- */
@@ -283,7 +315,7 @@ export function createEngine({ venue, createScene, stage, tooltip, renderer, fon
       const dx = e.clientX - p[0], dy = e.clientY - p[1];
       moved += Math.abs(dx) + Math.abs(dy);
       if (moved < 5 && pointers.size === 1) return;
-      fly = null;
+      fly = aim = null;
       pointers.set(e.pointerId, [e.clientX, e.clientY]);
       if (pointers.size === 2) {
         const [a, b] = [...pointers.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -323,7 +355,7 @@ export function createEngine({ venue, createScene, stage, tooltip, renderer, fon
   const onWheel = (e: WheelEvent) => {
     e.preventDefault();
     spin = false;
-    fly = null;
+    fly = aim = null;
     zoom(Math.exp(Math.max(-60, Math.min(60, e.deltaY)) * 0.0022));
   };
 
@@ -340,7 +372,7 @@ export function createEngine({ venue, createScene, stage, tooltip, renderer, fon
   resize.observe(stage);
 
   /* ---------- Loop: hanya menggambar kalau ada yang berubah ---------- */
-  let last = performance.now(), frame = 0, drawn = 0;
+  let last = performance.now(), frame = 0, drawn = 0, seenFov = 0;
   const seenPos = V3(), seenLook = V3(); // kamera di frame terakhir
   const tick = (now: number) => {
     frame = requestAnimationFrame(tick);
@@ -355,6 +387,13 @@ export function createEngine({ venue, createScene, stage, tooltip, renderer, fon
       if (k >= 1) fly = null;
       dirty = true;
     }
+    const wideGoal = mode === "seat" ? 1 : 0;
+    if (covered !== coverGoal || wide !== wideGoal) {
+      const k = still ? 1 : 1 - Math.exp(-dt * 9), near = (a: number, b: number, e: number) => (Math.abs(b - a) < e ? b : a + (b - a) * k);
+      covered = near(covered, coverGoal, 0.5);
+      wide = near(wide, wideGoal, 0.004);
+      dirty = true;
+    }
     if (spin && !document.hidden && !state.checkout) rotate(-dt * content.spinSpeed, 0);
     if (content.animate(dt, still)) dirty = true;
     if (post.settled(now)) dirty = true;
@@ -366,13 +405,11 @@ export function createEngine({ venue, createScene, stage, tooltip, renderer, fon
     content.beforeRender?.(pos, look);
     cam.position.copy(pos);
     cam.lookAt(look);
-    const moving = cam.fov !== fov || !seenPos.equals(pos) || !seenLook.equals(look);
+    const moving = seenFov !== fov || !seenPos.equals(pos) || !seenLook.equals(look);
     seenPos.copy(pos);
     seenLook.copy(look);
-    if (cam.fov !== fov) {
-      cam.fov = fov;
-      cam.updateProjectionMatrix();
-    }
+    seenFov = fov;
+    project();
     post.render({ now, moving, ms: moving && drawn ? now - drawn : 0, distance: pos.distanceTo(look), strength: content.bloom() });
     drawn = moving ? now : 0; // hanya ukur saat tiap frame memang digambar
   };
@@ -383,9 +420,10 @@ export function createEngine({ venue, createScene, stage, tooltip, renderer, fon
   return {
     totalSeats: [...blocks.keys()].reduce((n, id) => n + venue.getBlock(id).seats.length, 0),
     render,
-    flyHome: (place) => go(content.homeShot(place, viewport())),
-    flyToBlock: (id) => go(content.blockShot(id, viewport())),
-    flyToSeat: (ref) => go(content.seatShot(ref)),
+    flyHome: (place) => shoot(() => content.homeShot(place, viewport())),
+    flyToBlock: (id) => shoot(() => content.blockShot(id, viewport())),
+    flyToSeat: (ref) => shoot(() => content.seatShot(ref)),
+    setCover,
     dispose() {
       cancelAnimationFrame(frame);
       listeners.abort();

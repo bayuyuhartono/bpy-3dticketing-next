@@ -7,7 +7,8 @@ import styles from "./booking.module.css";
 
 export function Cart() {
   const { state, actions, meta } = useBooking();
-  const { cart, seatView, message } = state;
+  const { cart, seatView, message, sheet } = state;
+  const open = sheet === "high";
   return (
     <div className={styles.foot}>
       <p className={styles.message} role="status">{message}</p>
@@ -30,9 +31,12 @@ export function Cart() {
         })}
       </ul>
       <div className={`${styles.row} ${styles.sum}`}>
-        <div>
+        <div className={styles.summary}>
           <span className={styles.count}>{cart.length ? `${cart.length} tiket` : "Belum ada tiket"}</span>
           <div className={styles.total}>{totalOf(meta.venue, cart)}</div>
+          {cart.length ? (
+            <button className={styles.peek} aria-expanded={open} aria-label={open ? "Tutup daftar tiket" : "Lihat daftar tiket"} onClick={() => actions.setSheet(open ? "mid" : "high")} />
+          ) : null}
         </div>
         <button className={styles.main} disabled={!cart.length} onClick={actions.openCheckout}>Lanjut</button>
       </div>

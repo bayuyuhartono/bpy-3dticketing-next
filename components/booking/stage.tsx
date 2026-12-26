@@ -43,6 +43,7 @@ export function StageCanvas({ loadScene, label }: { loadScene: SceneLoader; labe
         tooltip,
         renderer,
         font,
+        cover: meta.getCover(),
         onPickBlock: actions.pickBlock,
         onPickSeat: actions.toggleSeat,
         onInteract: actions.dismissHint,

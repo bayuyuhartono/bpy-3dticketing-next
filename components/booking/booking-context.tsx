@@ -9,7 +9,7 @@ import type { Venue } from "@/lib/booking/types";
 interface BookingContextValue {
   state: BookingState;
   actions: BookingStore["actions"];
-  meta: { venue: Venue; attach: BookingStore["attach"]; getState: BookingStore["getState"] };
+  meta: { venue: Venue; attach: BookingStore["attach"]; getState: BookingStore["getState"]; getCover: BookingStore["getCover"]; setCover: BookingStore["setCover"] };
 }
 
 const BookingContext = createContext<BookingContextValue | null>(null);
@@ -26,7 +26,7 @@ export function BookingProvider({ venue, children }: { venue: Venue; children: R
     };
   }, [store]);
   return (
-    <BookingContext value={{ state, actions: store.actions, meta: { venue, attach: store.attach, getState: store.getState } }}>
+    <BookingContext value={{ state, actions: store.actions, meta: { venue, attach: store.attach, getState: store.getState, getCover: store.getCover, setCover: store.setCover } }}>
       {children}
     </BookingContext>
   );
