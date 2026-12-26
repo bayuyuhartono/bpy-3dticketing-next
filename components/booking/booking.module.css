@@ -1,0 +1,184 @@
+/* Bahasa visual: papan penunjuk stadion dan sobekan tiket.
+   Sudut tegas, garis tipis, angka besar. Tema dasar GBT, tema .dbl di bawahnya. */
+.root {
+  --paper: #f3f4ee; --ink: #0d2a22; --mut: #52665f; --rule: #cbd2ca; --soft: #e6e9e0;
+  --band: #06382f; --band-ink: #fff; --flag: #ffd21f; --flag-ink: #10180a;
+  --action: #06382f; --action-ink: #ffd21f; --pick: #ff2f74; --sold: #4a5250; --page: #9fb9c4;
+  position: fixed; inset: 0; overflow: hidden; background: var(--page); color: var(--ink);
+  font-size: 15px; line-height: 1.4; color-scheme: light;
+}
+.dbl {
+  --paper: #fff; --ink: #161a45; --mut: #575c82; --rule: #d3d6e8; --soft: #eef0f8;
+  --band: #252e8c; --flag: #ff7a2f; --flag-ink: #1c0d03;
+  --action: #252e8c; --action-ink: #fff; --pick: #ffd400; --sold: #2b2a31; --page: #c9dcea;
+}
+.root * { box-sizing: border-box; min-width: 0; }
+.root button { cursor: pointer; border: 0; border-radius: 0; background: none; min-height: 44px; }
+.root button:disabled { cursor: default; }
+.root :focus-visible { outline: 3px solid var(--flag); outline-offset: 2px; }
+.root h1, .root h2 { margin: 0; font-weight: 800; font-stretch: 72%; line-height: .95; text-transform: uppercase; }
+.root [hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .root *, .root *::before, .root *::after { animation: none !important; transition: none !important; }
+}
+
+/* ---------- Panggung 3D ---------- */
+.stage { position: fixed; left: 0; top: 0; right: 392px; bottom: 0; touch-action: none; cursor: grab; }
+.stage:active { cursor: grabbing; }
+.stage canvas { display: block; }
+.tools { position: fixed; left: 16px; top: 16px; right: 408px; display: flex; flex-wrap: wrap; gap: 8px; pointer-events: none; }
+.tools > div { display: flex; pointer-events: auto; background: var(--paper); border: 1px solid var(--ink); }
+.root .tools button { padding: 0 16px; font-weight: 700; font-stretch: 85%; font-size: 15px; white-space: nowrap; }
+.root .tools button + button { border-left: 1px solid var(--rule); }
+.root .tools button:hover { background: var(--soft); }
+.root .tools button[aria-pressed="true"] { background: var(--band); color: var(--band-ink); box-shadow: inset 0 -4px var(--flag); }
+.tip { position: fixed; left: 0; top: 0; pointer-events: none; background: var(--band); color: var(--band-ink); border-left: 5px solid var(--flag); padding: 8px 12px; font-size: 15px; font-weight: 700; line-height: 1.3; white-space: nowrap; }
+.tip small { display: block; font-size: 13px; font-weight: 400; opacity: .85; }
+.hint { position: fixed; left: 16px; bottom: 16px; margin: 0; background: var(--paper); border: 1px solid var(--ink); padding: 8px 12px; font-size: 13px; pointer-events: none; max-width: calc(100vw - 424px); }
+.pov { position: fixed; left: 16px; right: 408px; bottom: 16px; display: flex; justify-content: center; align-items: stretch; pointer-events: none; }
+.pov > * { pointer-events: auto; border: 1px solid var(--ink) !important; }
+.pov > * + * { border-left: 0 !important; }
+.pov p { display: flex; align-items: center; background: var(--paper); color: var(--ink); padding: 0 14px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.root .pov .ghost { background: var(--paper); }
+.load { position: fixed; left: 16px; right: 408px; top: 48%; text-align: center; font-weight: 700; }
+
+/* ---------- Panel ---------- */
+.panel { position: fixed; right: 0; top: 0; bottom: 0; width: 392px; background: var(--paper); border-left: 1px solid var(--ink); display: flex; flex-direction: column; }
+.head { background: var(--band); color: var(--band-ink); }
+.headBar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 0 20px; border-bottom: 1px solid #ffffff2e; font-size: 13px; }
+.headBar a { display: inline-flex; align-items: center; min-height: 40px; font-weight: 700; white-space: nowrap; }
+.headBar a:hover { color: var(--flag); }
+.brand { flex: none; width: 78px; height: auto; margin: 8px 0; }
+.fixture { display: grid; grid-template-columns: auto 1fr; column-gap: 16px; align-items: center; padding: 16px 20px; }
+.date { grid-row: span 2; display: flex; flex-direction: column; align-items: center; background: var(--flag); color: var(--flag-ink); padding: 8px 10px 7px; min-width: 62px; font-size: 14px; font-weight: 700; text-transform: uppercase; }
+.date b { font-size: 36px; line-height: 1; font-stretch: 70%; font-weight: 800; }
+.root .fixture h1 { font-size: 30px; text-wrap: balance; }
+.fixture h1 small, .ticketTop h2 small { font-size: .6em; text-transform: none; font-weight: 500; opacity: .7; }
+.when { grid-column: 2; margin-top: 6px !important; font-size: 13px; opacity: .85; }
+.body { flex: 1; overflow-y: auto; }
+.disclaimer { margin: 0; padding: 8px 20px max(8px, env(safe-area-inset-bottom)); border-top: 1px solid var(--rule); font-size: 11.5px; line-height: 1.35; color: var(--mut); }
+
+/* denah dan kategori */
+.map { display: block; width: 100%; height: auto; max-height: 31vh; padding: 14px 20px; }
+.map .seatBlock { cursor: pointer; stroke: var(--paper); stroke-width: 1.3; transition: opacity .2s; }
+.map .seatBlock:hover, .map .seatBlock:focus-visible { stroke: var(--ink); }
+.root .map .seatBlock:focus-visible { outline: none; stroke: var(--ink); stroke-width: 2.5; }
+.map text { font-size: 9px; font-weight: 700; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.dbl .map .seatBlock { stroke-width: .4; }
+.root.dbl .map .seatBlock:focus-visible { stroke-width: .8; }
+.dbl .map text { font-size: 2.7px; }
+.categories { border-top: 1px solid var(--ink); }
+.root .category { display: grid; grid-template-columns: 8px 1fr auto; gap: 12px; align-items: center; width: 100%; text-align: left; padding: 0 20px 0 0; min-height: 46px; border-bottom: 1px solid var(--rule); font-weight: 700; }
+.category i { display: block; align-self: stretch; }
+.category span { align-self: center; font-weight: 500; font-size: 14px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.root .category:hover { background: var(--soft); }
+.root .category[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+
+/* blok terpilih: judul laga dan catatan disembunyikan supaya kontrol muat */
+.inBlock .fixture, .inBlock .disclaimer { display: none; }
+.block { padding: 16px 20px 20px; }
+.row { display: flex; align-items: stretch; }
+.root .block h2 { flex: 1; align-self: center; font-size: 44px; }
+.root .ghost { border: 1px solid var(--ink); padding: 0 16px; font-weight: 700; }
+.row > .ghost + .ghost { border-left: 0; }
+.root .ghost:hover:not(:disabled) { background: var(--soft); }
+.root .main { background: var(--action); color: var(--action-ink); padding: 0 22px; font-weight: 800; font-stretch: 85%; font-size: 16px; text-transform: uppercase; }
+.root .main:hover:not(:disabled) { background: var(--ink); }
+.root .main:disabled { background: var(--soft); color: var(--mut); }
+.grow { flex: 1; }
+.facts { margin: 12px 0; padding: 12px 0; border-block: 1px solid var(--rule); }
+.price { display: flex; align-items: baseline; gap: 8px; font-size: 28px; font-weight: 800; font-stretch: 80%; font-variant-numeric: tabular-nums; }
+.price small { font-size: 13px; font-weight: 500; font-stretch: 100%; color: var(--mut); }
+.muted { color: var(--mut); font-size: 14px; }
+.meter { display: block; width: 100%; height: 6px; margin-top: 10px; appearance: none; border: 0; background: var(--soft); }
+.meter::-webkit-meter-bar { background: var(--soft); border: 0; border-radius: 0; height: 6px; }
+.meter::-webkit-meter-optimum-value { background: var(--action); border-radius: 0; }
+.meter::-moz-meter-bar { background: var(--action); }
+.segmented { display: grid; grid-template-columns: 1fr 1fr; margin-bottom: 12px; border: 1px solid var(--ink); }
+.segmented button { font-weight: 700; }
+.root .segmented button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.instruction { font-size: 14px; }
+.picker { margin-top: 10px; }
+.picker > .ghost + .ghost, .picker .qty + .ghost { border-left: 1px solid var(--ink); }
+.picker > .ghost:first-child { border-right: 0; }
+.picker .qty + .ghost { border-left: 0; }
+.qty { display: grid; place-items: center; min-width: 40px !important; border-block: 1px solid var(--ink); font-size: 18px; font-weight: 800; }
+.picker > .main { margin-left: 8px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--mut); margin: 14px 0; }
+.legend i { display: inline-block; width: 11px; height: 11px; margin-right: 6px; }
+.legend .available { width: 30px; }
+.legend .sold { background: var(--sold); }
+
+/* keranjang: sobekan tiket */
+.foot { background: var(--soft); border-top: 2px dashed var(--ink); padding: 0 20px 14px; }
+.cart { list-style: none; margin: 0 0 4px; padding: 0; max-height: 168px; overflow-y: auto; }
+.cart li { display: grid; grid-template-columns: 1fr auto; column-gap: 12px; align-items: baseline; padding-top: 10px; border-bottom: 1px solid var(--rule); font-weight: 700; font-variant-numeric: tabular-nums; }
+.cart small { display: block; font-size: 12.5px; font-weight: 400; color: var(--mut); }
+.cart b { font-weight: 700; text-align: right; }
+.root .cart button { min-height: 32px; justify-self: start; font-size: 13px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.root .cart button:last-child { justify-self: end; color: var(--mut); }
+.sum { justify-content: space-between; align-items: center; gap: 12px; padding-top: 12px; }
+.sum .main { min-width: 140px; min-height: 52px !important; }
+.count { font-size: 13px; color: var(--mut); }
+.total { font-size: 28px; font-weight: 800; font-stretch: 80%; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.message { font-size: 13.5px; font-weight: 700; margin: 0; }
+.message:not(:empty) { margin-top: 10px; border-left: 5px solid var(--flag); padding-left: 8px; }
+
+/* ---------- Checkout dan e-tiket ---------- */
+.dialog { margin: auto; border: 1px solid var(--ink); padding: 0; background: var(--paper); color: var(--ink); width: min(440px, calc(100vw - 32px)); max-height: calc(100% - 32px); overflow: auto; }
+.dialog::backdrop { background: #06100dd9; }
+.pad { padding: 24px; }
+.root .pad h2 { font-size: 34px; }
+.dialog label { display: block; font-weight: 700; margin: 18px 0 6px; }
+.dialog input { width: 100%; height: 48px; border: 1px solid var(--ink); border-radius: 0; padding: 0 12px; background: #fff; }
+.dialog ul { list-style: none; margin: 16px 0 0; padding: 0; border-top: 2px solid var(--ink); }
+.dialog li { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--rule); font-variant-numeric: tabular-nums; }
+.note { font-size: 13px; color: var(--mut); margin-top: 10px !important; }
+.dialogActions { margin-top: 20px; gap: 8px; }
+.ticketTop { background: var(--band); color: var(--band-ink); padding: 22px 24px; border-bottom: 3px dashed var(--paper); }
+.root .ticketTop h2 { font-size: 40px; text-wrap: balance; }
+.ticketTop p { margin-top: 10px; font-size: 14px; }
+.holder { font-size: 24px; font-stretch: 80%; text-transform: uppercase; overflow-wrap: anywhere; }
+.holderRow { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.ticketBrand { flex: none; width: 88px; height: auto; }
+.bar { fill: var(--ink); }
+.barcode { display: block; width: 100%; height: 58px; margin-top: 20px; }
+.sample { text-align: center; margin-top: 6px !important; font-weight: 700; font-size: 13px; }
+.done { width: 100%; margin-top: 18px; }
+
+@media (max-width: 760px) {
+  .panel { left: 0; width: auto; top: auto; height: 58%; border-left: 0; border-top: 1px solid var(--ink); }
+  .stage { right: 0; bottom: 58%; }
+  .tools { left: 8px; right: 8px; top: 8px; gap: 6px; }
+  .root .tools button { padding: 0 10px; font-size: 13px; }
+  .pov { left: 8px; right: 8px; bottom: calc(58% + 8px); }
+  .pov p { font-size: 13px; padding: 0 10px; }
+  .root .pov button { font-size: 13px; padding: 0 12px; }
+  .headBar { padding: 0 14px; }
+  .headBar a { min-height: 34px; }
+  .brand { width: 66px; margin: 4px 0; }
+  .fixture { padding: 8px 14px; column-gap: 10px; }
+  .date { min-width: 46px; padding: 4px 6px; font-size: 11px; }
+  .date b { font-size: 24px; }
+  .root .fixture h1 { font-size: 20px; }
+  .when { margin-top: 2px !important; font-size: 11.5px; }
+  .disclaimer { display: none; }
+  .map { max-height: 148px; padding: 6px 0; }
+  .legend { margin: 8px 0; }
+  .categories { display: grid; grid-template-columns: 1fr 1fr; }
+  .root .category { grid-template-columns: 6px 1fr; column-gap: 8px; row-gap: 0; min-height: 44px; font-size: 13px; line-height: 1.25; }
+  .category i { grid-row: span 2; }
+  .category span { font-size: 11.5px; }
+  .block { padding: 10px 14px 14px; }
+  .root .block h2 { font-size: 28px; }
+  .facts { margin: 8px 0; padding: 8px 0; }
+  .meter, .instruction { display: none; }
+  .price { font-size: 20px; }
+  .foot { padding: 0 14px max(8px, env(safe-area-inset-bottom)); }
+  .cart { max-height: 84px; }
+  .sum { padding-top: 8px; }
+  .total { font-size: 22px; }
+  .sum .main { min-height: 44px !important; }
+  .load { left: 16px; right: 16px; top: 20%; }
+  .hint { display: none; }
+}

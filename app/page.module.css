@@ -1,0 +1,40 @@
+.page { height: 100dvh; display: flex; flex-direction: column; background: #fff; color: #1e2956; }
+.masthead { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 8px 32px; padding: 20px 24px 18px; border-bottom: 1px solid #1e2956; }
+.brand { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; }
+.logo { width: 132px; height: auto; }
+.masthead h1 { font-size: clamp(34px, 5.4vw, 72px); font-weight: 800; font-stretch: 68%; line-height: .92; text-transform: uppercase; }
+.masthead p { max-width: 44ch; font-size: 13px; line-height: 1.4; }
+.venues { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; list-style: none; }
+.venues li { min-height: 0; }
+.venues li + li { border-left: 1px solid #1e2956; }
+.gbt { --band: #06382f; --flag: #ffd21f; --flag-ink: #10180a; }
+.dbl { --band: #252e8c; --flag: #ff7a2f; --flag-ink: #1c0d03; }
+.venues a { display: flex; flex-direction: column; height: 100%; background: var(--band); color: #fff; }
+.venues a:focus-visible { outline: 4px solid var(--flag); outline-offset: -4px; }
+.photo { position: relative; flex: 1; min-height: 160px; }
+.photo img { object-fit: cover; }
+.venues h2 { padding: 16px 24px 14px; font-size: clamp(28px, 3.4vw, 48px); font-weight: 800; font-stretch: 68%; line-height: .95; text-transform: uppercase; border-bottom: 2px dashed #fff; }
+.stub { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 16px; padding: 16px 24px max(18px, env(safe-area-inset-bottom)); }
+.date { display: flex; flex-direction: column; align-items: center; min-width: 62px; padding: 8px 10px 7px; background: var(--flag); color: var(--flag-ink); font-size: 14px; font-weight: 700; text-transform: uppercase; }
+.date b { font-size: 36px; font-weight: 800; font-stretch: 70%; line-height: 1; }
+.teams { font-size: 18px; font-weight: 700; line-height: 1.25; }
+.teams small { font-weight: 500; opacity: .7; }
+.teams span { display: block; margin-top: 2px; font-size: 13px; font-weight: 400; opacity: .85; }
+.go { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; font-size: 13px; white-space: nowrap; }
+.go b { padding: 10px 14px; border: 1px solid #fff; font-size: 14px; text-transform: uppercase; }
+.venues a:hover .go b, .venues a:focus-visible .go b { background: var(--flag); border-color: var(--flag); color: var(--flag-ink); }
+
+@media (max-width: 1100px) {
+  .stub { grid-template-columns: auto 1fr; }
+  .go { grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: space-between; }
+}
+@media (max-width: 760px) {
+  .page { height: auto; min-height: 100dvh; }
+  .masthead { padding: 16px; }
+  .logo { width: 96px; }
+  .venues { grid-template-columns: 1fr; }
+  .venues li + li { border-left: 0; border-top: 1px solid #1e2956; }
+  .photo { flex: none; aspect-ratio: 16 / 10; }
+  .venues h2 { padding: 12px 16px 10px; }
+  .stub { padding: 12px 16px 16px; gap: 12px; }
+}

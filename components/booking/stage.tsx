@@ -1,0 +1,110 @@
+"use client";
+
+import { useEffect, useEffectEvent, useRef } from "react";
+import type { CreateScene } from "@/lib/engine";
+import { describeSeat } from "@/lib/booking/store";
+import { useBooking } from "./booking-context";
+import styles from "./booking.module.css";
+
+export type SceneLoader = () => Promise<{ createScene: CreateScene }>;
+
+/** Panggung 3D. three.js dan scene venue dimuat terpisah setelah halaman tampil. */
+export function StageCanvas({ loadScene, label }: { loadScene: SceneLoader; label: string }) {
+  const { actions, meta } = useBooking();
+  const stageRef = useRef<HTMLDivElement>(null);
+  const tipRef = useRef<HTMLDivElement>(null);
+
+  const mount = useEffectEvent((signal: AbortSignal) => {
+    const stage = stageRef.current!, tooltip = tipRef.current!;
+    let cleanup: (() => void) | undefined;
+    signal.addEventListener("abort", () => cleanup?.());
+
+    (async () => {
+      const font = getComputedStyle(stage).fontFamily;
+      const [{ createEngine }, { createScene }, { WebGLRenderer }] = await Promise.all([
+        import("@/lib/engine"),
+        loadScene(),
+        import("three"),
+        /* tekstur canvas butuh font-nya sudah siap */
+        Promise.all(["800", "900", "italic 800"].map((s) => document.fonts.load(`${s} 40px ${font}`))).catch(() => {}),
+      ]);
+      if (signal.aborted) return;
+      let renderer;
+      try {
+        renderer = new WebGLRenderer({ antialias: true });
+      } catch {
+        actions.setStatus("unsupported");
+        return;
+      }
+      const engine = createEngine({
+        venue: meta.venue,
+        createScene,
+        stage,
+        tooltip,
+        renderer,
+        font,
+        onPickBlock: actions.pickBlock,
+        onPickSeat: actions.toggleSeat,
+        onInteract: actions.dismissHint,
+      });
+      const detach = meta.attach(engine);
+      stage.dataset.seats = String(engine.totalSeats);
+      actions.setStatus("ready");
+      cleanup = () => {
+        detach();
+        engine.dispose();
+      };
+    })();
+  });
+
+  const onKeyDown = useEffectEvent((e: KeyboardEvent) => {
+    if (e.key === "Escape" && !meta.getState().checkout) actions.back();
+  });
+
+  useEffect(() => {
+    const controller = new AbortController();
+    mount(controller.signal);
+    addEventListener("keydown", (e) => onKeyDown(e), { signal: controller.signal });
+    return () => controller.abort();
+  }, []);
+
+  return (
+    <>
+      <div ref={stageRef} className={styles.stage} role="application" aria-label={label} />
+      <div ref={tipRef} className={styles.tip} hidden />
+    </>
+  );
+}
+
+export function StageStatus({ loading, hint }: { loading: string; hint: string }) {
+  const { state } = useBooking();
+  return (
+    <>
+      {state.status !== "ready" ? (
+        <p className={styles.load}>
+          {state.status === "loading" ? loading : "Browser ini tidak bisa menampilkan 3D. Coba aktifkan akselerasi hardware (WebGL)."}
+        </p>
+      ) : null}
+      {state.status === "ready" && !state.hintSeen ? <p className={styles.hint}>{hint}</p> : null}
+    </>
+  );
+}
+
+/** Bar "Lihat dari kursi ini" di bawah panggung. */
+export function SeatViewBar() {
+  const { state, actions, meta } = useBooking();
+  const { seatView, block, cart } = state;
+  const target = seatView ?? (block ? cart.findLast((c) => c.block === block) : undefined);
+  if (!target) return null;
+  const steppable = seatView && cart.length > 1;
+  return (
+    <div className={styles.pov}>
+      <p>{describeSeat(meta.venue, target).place}</p>
+      {steppable ? <button className={styles.ghost} aria-label="View kursi sebelumnya" onClick={() => actions.stepView(-1)}>‹</button> : null}
+      <button className={styles.main} onClick={() => (seatView ? actions.leave() : actions.viewSeat(target))}>
+        {seatView ? "Kembali pilih kursi" : "Lihat dari kursi ini"}
+      </button>
+      {steppable ? <button className={styles.ghost} aria-label="View kursi berikutnya" onClick={() => actions.stepView(1)}>›</button> : null}
+    </div>
+  );
+}
