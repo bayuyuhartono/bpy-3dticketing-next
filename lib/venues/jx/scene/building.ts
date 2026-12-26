@@ -137,6 +137,10 @@ export function buildBuilding(scene: T.Scene, shell: T.Group, font: string) {
     tower(s * 73, 17.5, 9, 14.5, 1);
     tower(s * 73, -17.5, 9, 13.5, -1);
   }
+  /* logo di dua menara yang mengapit pintu masuk, mengikuti miring muka menaranya */
+  const towerLogo = mat(0xffffff, { map: canvasTexture(1024, 512, (x, w, H) => drawLogo(x, w / 2, H / 2, w * 0.96, true)), transparent: true });
+  const lean = 2.6 / 16.3, logoY = 13;
+  for (const s of [-1, 1]) put(new T.PlaneGeometry(8.2, 4.1), towerLogo, scene, s * 38.5, logoY, 32.08 + logoY * lean, false).rotation.x = Math.atan(lean);
 
   /* ---------- Pavilion tengah: dinding samping tetap, atap dan bagian atas dinding depan ikut memudar ---------- */
   const wallIn = mat(0x8b8f97), FRONT = HALL.z + 0.2;

@@ -151,6 +151,8 @@ export function buildFacade(scene: T.Scene, shell: T.Group, font: string, { stee
   box(blueM, scene, 49, 5.2, 20.5, 6.4, 8, 8.4);
   box(glassM, scene, 52.25, 3.4, 20.5, 0.1, 5.2, 6.4);
   facingFront(new T.PlaneGeometry(5.6, 1.1), lettering("STORE", 400, 80, "#fff"), 52.3, 7.6, 20.5);
+  const storeLogo = canvasTexture(1024, 512, (x, W, H) => drawLogo(x, W / 2, H / 2, W * 0.96, true));
+  facingFront(new T.PlaneGeometry(5.6, 2.8), mat(0xffffff, { map: storeLogo, transparent: true }), 52.36, 4.1, 20.5);
   box(mat(0xc8352d), scene, 49.2, 5.6, -15.2, 5, 9.4, 3);
   const redWall = canvasTexture(256, 128, (x, W, H) => {
     x.fillStyle = "#c8352d"; x.fillRect(0, 0, W, H);

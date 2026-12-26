@@ -7,13 +7,16 @@ import { CATEGORIES as JX_CATEGORIES, EVENT as JX_EVENT } from "@/lib/venues/jx/
 import { MatchName } from "@/components/booking/match-name";
 import { StagyLogo } from "@/components/brand/stagy-logo";
 import styles from "./page.module.css";
+import dblPhoto from "@/public/venues/dbl.jpg";
+import gbtPhoto from "@/public/venues/gbt.jpg";
+import jxPhoto from "@/public/venues/jx.jpg";
 
 const VENUES = [
   {
     href: "/gbt",
     sport: "Sepak bola",
     match: GBT_MATCH,
-    image: "/venues/gbt.jpg",
+    image: gbtPhoto,
     theme: styles.gbt,
     from: Math.min(...Object.values(GBT_CATEGORIES).flatMap((c) => c.price)),
   },
@@ -21,7 +24,7 @@ const VENUES = [
     href: "/dbl",
     sport: "Basket",
     match: DBL_MATCH,
-    image: "/venues/dbl.jpg",
+    image: dblPhoto,
     theme: styles.dbl,
     from: Math.min(...Object.values(DBL_CATEGORIES).map((c) => c.price)),
   },
@@ -29,7 +32,7 @@ const VENUES = [
     href: "/jx",
     sport: "Konser",
     match: JX_EVENT,
-    image: "/venues/jx.jpg",
+    image: jxPhoto,
     theme: styles.jx,
     from: Math.min(...Object.values(JX_CATEGORIES).map((c) => c.price)),
   },
