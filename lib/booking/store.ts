@@ -5,7 +5,7 @@ export const MAX_SEATS = 6;
 export const getSeat = (venue: Venue, ref: SeatRef) => venue.getBlock(ref.block).seats[ref.index];
 export const describeSeat = (venue: Venue, ref: SeatRef) => {
   const seat = getSeat(venue, ref);
-  const place = venue.getBlock(ref.block).festival ? "Festival, berdiri bebas" : `Baris ${seat.row + 1}, kursi ${seat.num}`;
+  const place = venue.getBlock(ref.block).festival ? "Festival (berdiri)" : `Baris ${seat.row + 1}, kursi ${seat.num}`;
   return { area: venue.blockLabel(ref.block), place };
 };
 export const totalOf = (venue: Venue, cart: readonly SeatRef[]) => rupiah(cart.reduce((sum, c) => sum + venue.priceOf(c.block), 0));
@@ -51,7 +51,7 @@ export function createBookingStore(venue: Venue) {
     view?.render(state);
     listeners.forEach((l) => l());
   };
-  const overLimit = `Maksimal ${MAX_SEATS} tiket per pesanan.`;
+  const overLimit = `Maksimal ${MAX_SEATS} tiket sekali pesan.`;
 
   const open = (block: string) => {
     set({ block, seatView: null, message: "" });
@@ -90,7 +90,7 @@ export function createBookingStore(venue: Venue) {
       const { block, cart } = state;
       if (!block) return;
       const seat: SeatRef = { block, index };
-      if (getSeat(venue, seat).sold) return set({ message: "Kursi itu sudah terjual, pilih yang lain." });
+      if (getSeat(venue, seat).sold) return set({ message: "Kursi ini sudah terjual." });
       const n = cart.findIndex((c) => c.block === block && c.index === index);
       if (n < 0 && cart.length >= MAX_SEATS) return set({ message: overLimit });
       set({ cart: n < 0 ? [...cart, seat] : cart.toSpliced(n, 1), message: "" });
@@ -99,10 +99,13 @@ export function createBookingStore(venue: Venue) {
       if (state.seatView) leave();
       const { block, cart, qty } = state;
       if (!block) return;
-      if (cart.length + qty > MAX_SEATS) return set({ message: `${overLimit} Hapus dulu sebagian.` });
+      if (cart.length + qty > MAX_SEATS) return set({ message: `${overLimit} Hapus beberapa dulu.` });
       const taken = new Set(cart.filter((c) => c.block === block).map((c) => c.index));
       const start = venue.findAdjacent(block, qty, taken);
-      if (start === null) return set({ message: `Tidak ada ${qty} kursi berjejer di sini, coba ${venue.unit} lain.` });
+      if (start === null) {
+        const none = venue.getBlock(block).festival ? `Tiket di area ini tidak cukup untuk ${qty} orang.` : `Tidak ada ${qty} kursi bersebelahan di sini.`;
+        return set({ message: `${none} Coba ${venue.unit} lain.` });
+      }
       set({ cart: [...cart, ...Array.from({ length: qty }, (_, j) => ({ block, index: start + j }))], message: "" });
     },
     /** Isi keranjang dari penyimpanan; kursi yang tidak dikenal, sudah terjual, atau dobel dibuang. */

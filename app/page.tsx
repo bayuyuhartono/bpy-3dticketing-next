@@ -43,7 +43,7 @@ export default function VenuePicker() {
           <StagyLogo className={styles.logo} />
           <h1>Mau nonton di mana?</h1>
         </div>
-        <p>Tiket 3D Surabaya oleh Stagy. Konsep portofolio, bukan situs tiket resmi. Acara, harga, dan status kursi hanya contoh.</p>
+        <p>Proyek portofolio, bukan situs tiket resmi. Acara, harga, dan kursinya cuma contoh.</p>
       </header>
       <ul className={styles.venues}>
         {VENUES.map(({ href, sport, match, image, theme, from }) => (

@@ -39,7 +39,7 @@ export function BookingPanel({ children }: { children: ReactNode }) {
       </header>
       <div ref={bodyRef} className={styles.body}>{children}</div>
       <Cart />
-      <p className={styles.disclaimer}>Konsep portofolio, bukan situs tiket resmi. Acara, harga, dan status kursi hanya contoh.</p>
+      <p className={styles.disclaimer}>Proyek portofolio, bukan situs tiket resmi. Acara, harga, dan kursinya cuma contoh.</p>
     </aside>
   );
 }
@@ -84,8 +84,8 @@ export function BlockPanel({ block, swatch, children }: { block: string; swatch:
       {children}
       <p className={styles.instruction}>
         {festival
-          ? "Area berdiri tanpa nomor, posisinya bebas siapa cepat. “Lihat dari area ini” menunjukkan contoh pandangannya."
-          : "Klik kursi di model 3D, lalu tekan “Lihat dari kursi ini” untuk cek pandangannya."}
+          ? "Area berdiri, tanpa nomor kursi. Datang lebih awal kalau mau di depan."
+          : "Klik kursi yang kamu mau, atau isi jumlahnya dan biar dipilihkan."}
       </p>
       <div className={`${styles.row} ${styles.picker}`}>
         <button className={styles.ghost} aria-label="Kurangi jumlah" onClick={() => actions.setQty(-1)}>−</button>

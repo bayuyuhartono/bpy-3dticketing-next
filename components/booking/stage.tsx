@@ -82,7 +82,7 @@ export function StageStatus({ loading, hint }: { loading: string; hint: string }
     <>
       {state.status !== "ready" ? (
         <p className={styles.load}>
-          {state.status === "loading" ? loading : "Browser ini tidak bisa menampilkan 3D. Coba aktifkan akselerasi hardware (WebGL)."}
+          {state.status === "loading" ? loading : "Tampilan 3D tidak bisa dibuka di browser ini. Coba browser lain, atau nyalakan akselerasi hardware."}
         </p>
       ) : null}
       {state.status === "ready" && !state.hintSeen ? <p className={styles.hint}>{hint}</p> : null}
@@ -112,11 +112,11 @@ export function SeatViewBar() {
   return (
     <div className={styles.pov}>
       <p>{describeSeat(meta.venue, target).place}</p>
-      {steppable ? <button className={styles.ghost} aria-label="View kursi sebelumnya" onClick={() => actions.stepView(-1)}>‹</button> : null}
+      {steppable ? <button className={styles.ghost} aria-label="Pandangan sebelumnya" onClick={() => actions.stepView(-1)}>‹</button> : null}
       <button className={styles.main} onClick={() => (seatView ? actions.leave() : actions.viewSeat(target))}>
         {seatView ? (festival ? "Kembali pilih tiket" : "Kembali pilih kursi") : `Lihat dari ${festival ? "area" : "kursi"} ini`}
       </button>
-      {steppable ? <button className={styles.ghost} aria-label="View kursi berikutnya" onClick={() => actions.stepView(1)}>›</button> : null}
+      {steppable ? <button className={styles.ghost} aria-label="Pandangan berikutnya" onClick={() => actions.stepView(1)}>›</button> : null}
     </div>
   );
 }

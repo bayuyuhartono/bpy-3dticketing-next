@@ -4,7 +4,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: { default: "Stagy Tickets · Tiket 3D Surabaya", template: "%s · Stagy" },
-  description: "Pemilih kursi 3D untuk Gelora Bung Tomo dan DBL Arena, Surabaya. Konsep portofolio, bukan situs tiket resmi.",
+  description: "Pilih kursi di GBT, DBL Arena, dan JX International Surabaya, dan lihat dulu pandangannya dalam 3D. Proyek portofolio, bukan situs tiket resmi.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

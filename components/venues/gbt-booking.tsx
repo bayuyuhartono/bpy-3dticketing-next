@@ -21,7 +21,7 @@ export function GbtBooking() {
     <BookingProvider venue={gbtVenue}>
       <StageCanvas loadScene={loadScene} label="Model 3D stadion. Pilih sektor juga bisa lewat denah di panel." />
       <Tools />
-      <StageStatus loading="Menyusun tribun…" hint="Geser untuk memutar, scroll untuk zoom, klik tribun untuk memilih sektor" />
+      <StageStatus loading="Memuat stadion…" hint="Geser untuk memutar, scroll untuk zoom. Klik tribun untuk pilih kursi." />
       <SeatViewBar />
       <BookingPanel>
         <Content />

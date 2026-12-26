@@ -21,7 +21,7 @@ export function DblBooking() {
     <BookingProvider venue={dblVenue}>
       <StageCanvas loadScene={loadScene} label="Model 3D arena. Pilih blok juga bisa lewat denah di panel." />
       <Tools />
-      <StageStatus loading="Menyusun arena…" hint="Geser untuk memutar, scroll untuk zoom, klik gedung untuk masuk" />
+      <StageStatus loading="Memuat arena…" hint="Geser untuk memutar, scroll untuk zoom. Klik gedungnya untuk masuk." />
       <SeatViewBar />
       <BookingPanel>
         <Content />

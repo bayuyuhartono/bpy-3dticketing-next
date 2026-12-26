@@ -6,7 +6,7 @@ import { saira } from "../fonts";
 export const metadata: Metadata = {
   title: "Tiket DBL Arena 3D",
   description:
-    "Pemilih kursi arena basket 3D untuk DBL Arena, Surabaya. Lihat gedung dari luar, masuk ke dalam, pilih blok dan kursi, cek pandangan dari kursi itu, lalu buat e-tiket contoh. Konsep portofolio.",
+    "Pilih kursi di DBL Arena Surabaya dan lihat dulu pandangan ke lapangan dari kursi itu. Proyek portofolio, bukan situs tiket resmi.",
 };
 
 export default function DblPage() {

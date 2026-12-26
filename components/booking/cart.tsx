@@ -22,7 +22,7 @@ export function Cart() {
               </span>
               <b>{rupiah(meta.venue.priceOf(seat.block))}</b>
               <button onClick={() => (seatView === seat ? actions.leave() : actions.viewSeat(seat))}>
-                {seatView === seat ? "Tutup view" : "Lihat view"}
+                {seatView === seat ? "Tutup" : "Lihat dari sini"}
               </button>
               <button aria-label={`Hapus ${place}`} onClick={() => actions.remove(seat)}>Hapus</button>
             </li>

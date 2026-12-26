@@ -72,7 +72,7 @@ function OrderForm({ titleId }: { titleId: string }) {
       </ul>
       <label htmlFor={nameId}>Nama di tiket</label>
       <input id={nameId} maxLength={40} autoComplete="off" required placeholder="Nama lengkap" value={state.name} onChange={(e) => actions.setName(e.target.value)} />
-      <p className={styles.note}>Ini demo, jadi tidak ada pembayaran dan nama tidak dikirim ke mana pun.</p>
+      <p className={styles.note}>Ini cuma demo. Tidak ada pembayaran, dan namamu tidak dikirim ke mana-mana.</p>
       <div className={`${styles.row} ${styles.dialogActions}`}>
         <button type="button" className={styles.ghost} onClick={actions.closeCheckout}>Batal</button>
         <button className={`${styles.main} ${styles.grow}`}>Buat e-tiket contoh</button>

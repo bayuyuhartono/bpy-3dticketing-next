@@ -20,7 +20,7 @@ export function JxBooking() {
     <BookingProvider venue={jxVenue}>
       <StageCanvas loadScene={loadScene} label="Model 3D hall konser. Pilih blok juga bisa lewat denah di panel." />
       <Tools />
-      <StageStatus loading="Menyusun panggung…" hint="Geser untuk memutar, scroll untuk zoom, klik pavilion tengah untuk masuk" />
+      <StageStatus loading="Memuat hall…" hint="Geser untuk memutar, scroll untuk zoom. Klik gedung tengah untuk masuk." />
       <SeatViewBar />
       <BookingPanel>
         <Content />
