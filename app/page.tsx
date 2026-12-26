@@ -3,6 +3,8 @@ import Link from "next/link";
 import { rupiah } from "@/lib/booking/random";
 import { CATEGORIES as DBL_CATEGORIES, MATCH as DBL_MATCH } from "@/lib/venues/dbl/model";
 import { CATEGORIES as GBT_CATEGORIES, MATCH as GBT_MATCH } from "@/lib/venues/gbt/model";
+import { CATEGORIES as JX_CATEGORIES, EVENT as JX_EVENT } from "@/lib/venues/jx/model";
+import { MatchName } from "@/components/booking/match-name";
 import { StagyLogo } from "@/components/brand/stagy-logo";
 import styles from "./page.module.css";
 
@@ -23,6 +25,14 @@ const VENUES = [
     theme: styles.dbl,
     from: Math.min(...Object.values(DBL_CATEGORIES).map((c) => c.price)),
   },
+  {
+    href: "/jx",
+    sport: "Konser",
+    match: JX_EVENT,
+    image: "/venues/jx.jpg",
+    theme: styles.jx,
+    from: Math.min(...Object.values(JX_CATEGORIES).map((c) => c.price)),
+  },
 ] as const;
 
 export default function VenuePicker() {
@@ -33,7 +43,7 @@ export default function VenuePicker() {
           <StagyLogo className={styles.logo} />
           <h1>Mau nonton di mana?</h1>
         </div>
-        <p>Tiket 3D Surabaya oleh Stagy. Konsep portofolio, bukan situs tiket resmi. Laga, harga, dan status kursi hanya contoh.</p>
+        <p>Tiket 3D Surabaya oleh Stagy. Konsep portofolio, bukan situs tiket resmi. Acara, harga, dan status kursi hanya contoh.</p>
       </header>
       <ul className={styles.venues}>
         {VENUES.map(({ href, sport, match, image, theme, from }) => (
@@ -49,12 +59,12 @@ export default function VenuePicker() {
                   {match.month.slice(0, 3)}
                 </p>
                 <p className={styles.teams}>
-                  {match.home} <small>vs</small> {match.away}
+                  <MatchName match={match} />
                   <span>{sport} · {match.weekday} {match.time} WIB</span>
                 </p>
                 <p className={styles.go}>
                   <span>mulai {rupiah(from)}</span>
-                  <b>Pilih kursi →</b>
+                  <b>Pilih tiket →</b>
                 </p>
               </div>
             </Link>

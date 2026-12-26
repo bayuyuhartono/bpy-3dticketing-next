@@ -123,5 +123,5 @@ export function buildPitchSide(scene: T.Scene, boards: Board[]) {
     box(dark, x + 0.25, 2.05, zz, 0.8, 0.42, 0.36);
   }
 
-  return createMatch(build(scene), players, ball, { reach: 6, speed: 3, height: 0.26, arc: 1.6 }, boards);
+  return { ball, animate: createMatch(build(scene), players, ball, { reach: 6, speed: 3, height: 0.26, arc: 1.6 }, boards) };
 }

@@ -3,9 +3,10 @@ import * as T from "three";
 import { rnd } from "@/lib/booking/random";
 import { canopy, leafMaterial } from "../../nature";
 import { skyTexture } from "../../sky";
-import { V3, add, beams, box, canvasTexture, mat, put, quads, type Beam, type Palette, type Point } from "./kit";
+import { cars, palms } from "../../street";
+import { add, box, canvasTexture, mat, put, quads, type Palette, type Point } from "./kit";
 
-export function buildEnvironment(scene: T.Scene, ringM: T.Material, { black, steel }: Palette) {
+export function buildEnvironment(scene: T.Scene, ringM: T.Material, { steel }: Palette) {
   const skies = {
     day: skyTexture({ top: "#3a82c6", middle: "#8dbde0", horizon: "#dbe6ec", ground: "#8f9484" }, "clouds"),
     night: skyTexture({ top: "#050818", middle: "#0d1534", horizon: "#232a4c", ground: "#10121c" }, "stars"),
@@ -65,19 +66,7 @@ export function buildEnvironment(scene: T.Scene, ringM: T.Material, { black, ste
   for (const x of [33, 42, 52]) for (const z of [-50, -66]) box(ringM, scene, x, 2.6, z, 0.8, 5.4, 0.8);
 
   /* pohon palem */
-  const trunks: Beam[] = [], leaves = quads();
-  for (let k = 0; k < 14; k++) {
-    const x = -44 + k * 9, z = 46 + rnd(k, 1) * 3, h = 8 + rnd(k, 2) * 3;
-    trunks.push([V3(x, -0.2, z), V3(x + 0.4, h, z), 0.38]);
-    for (let j = 0; j < 9; j++) {
-      const a = j * 0.698 + k, c = Math.cos(a), s = Math.sin(a), w = 0.55;
-      const p = (r: number, y: number, o: number): Point => [x + 0.4 + c * r - s * o, h + y, z + s * r + c * o];
-      leaves.q(p(0, 0, -0.15), p(1.8, 1, -w), p(1.8, 1, w), p(0, 0, 0.15));
-      leaves.q(p(1.8, 1, -w), p(3.8, -0.6, -0.1), p(3.8, -0.6, 0.1), p(1.8, 1, w));
-    }
-  }
-  beams(trunks, mat(0x8d8068), scene, true);
-  add(leaves.geo(), mat(0x4d7a35), scene);
+  palms(scene, Array.from({ length: 14 }, (_, k) => [-44 + k * 9, 46 + rnd(k, 1) * 3, 8 + rnd(k, 2) * 3]));
 
   /* semak, rumah, mobil */
   const O = new T.Object3D(), color = new T.Color();
@@ -117,18 +106,7 @@ export function buildEnvironment(scene: T.Scene, ringM: T.Material, { black, ste
     houses.setMatrixAt(k, O.matrix);
   }
   scene.add(houses);
-  const cars = [[24, 44, 0xf2f2f2, 0], [34, 44.5, 0x9a2a2a, 0], [-8, 44, 0x3b4048, 0], [91, -20, 0xdadde0, 1], [98, 16, 0x24408c, 1], [91, 38, 0xf2f2f2, 1]];
-  for (const [x, z, c, r] of cars) {
-    const G = new T.Group();
-    G.position.set(x, 0, z);
-    G.rotation.y = (r * Math.PI) / 2;
-    scene.add(G);
-    const paint = mat(c, { roughness: 0.25, metalness: 0.2 });
-    box(paint, G, 0, 0.65, 0, 4.3, 0.7, 1.8);
-    box(black, G, -0.2, 1.25, 0, 2.4, 0.6, 1.6);
-    for (const a of [-1.35, 1.35])
-      for (const b of [-0.85, 0.85]) put(new T.CylinderGeometry(0.33, 0.33, 0.2, 12).rotateX(Math.PI / 2), black, G, a, 0.2, b);
-  }
+  cars(scene, [[24, 44, 0xf2f2f2, 0], [34, 44.5, 0x9a2a2a, 0], [-8, 44, 0x3b4048, 0], [91, -20, 0xdadde0, 1], [98, 16, 0x24408c, 1], [91, 38, 0xf2f2f2, 1]]);
 
   return { sky, skies, groundM, towerM, lowM };
 }

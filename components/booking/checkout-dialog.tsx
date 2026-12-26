@@ -5,6 +5,7 @@ import { StagyLogo } from "@/components/brand/stagy-logo";
 import { rnd, rupiah } from "@/lib/booking/random";
 import { describeSeat, totalOf } from "@/lib/booking/store";
 import { useBooking } from "./booking-context";
+import { MatchName } from "./match-name";
 import styles from "./booking.module.css";
 
 export function CheckoutDialog() {
@@ -97,7 +98,7 @@ function Ticket({ titleId }: { titleId: string }) {
   return (
     <div>
       <div className={styles.ticketTop}>
-        <h2 id={titleId}>{match.home} <small>vs</small> {match.away}</h2>
+        <h2 id={titleId}><MatchName match={match} /></h2>
         <p>{match.weekday}, {match.day} {match.month} {match.year} · {match.time} WIB<br />{match.venue}</p>
       </div>
       <div className={styles.pad}>

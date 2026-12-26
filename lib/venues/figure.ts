@@ -3,29 +3,30 @@
 import * as T from "three";
 import { V3 } from "@/lib/engine/kit";
 
-export type Pose = "stand" | "sit" | "kneel";
+export type Pose = "stand" | "sit" | "kneel" | "play" | "cheer";
 export type Shape = "limb" | "torso" | "ball";
 export type Role = "shirt" | "sleeve" | "forearm" | "shorts" | "thigh" | "sock" | "shoe" | "skin" | "hair";
 export type Segment = { shape: Shape; role: Role; matrix: T.Matrix4 };
 
 const UP = V3(0, 1, 0), SIDE = V3(1, 0, 0);
 
-/** Sudut sendi (radian). `phase` dan `stride` (0..1) hanya berpengaruh saat berdiri: 0 = diam, 1 = lari. */
+/** Sudut sendi (radian). `phase` dan `stride` (0..1) hanya berpengaruh saat berdiri: 0 = diam, 1 = lari.
+    "play" = berdiri memegang alat musik atau mik; `phase` menggoyang lengannya. "cheer" = kedua tangan diangkat. */
 export const joints = (pose: Pose, phase = 0, stride = 0) => {
-  const run = pose === "stand" ? stride : 0;
+  const run = pose === "stand" ? stride : 0, play = pose === "play", cheer = pose === "cheer";
   const side = (k: number) => {
     const s = Math.sin(phase) * k, c = Math.cos(phase) * k;
     return {
       thigh: pose === "sit" ? 1.48 : pose === "kneel" ? (k > 0 ? 1.45 : 0.05) : 0.04 * k + run * (0.18 + s * 0.78),
       knee: pose === "sit" ? 1.42 : pose === "kneel" ? 1.5 : 0.06 + run * (0.45 + Math.max(0, c) * 1.15),
-      arm: pose === "sit" ? 0.35 : pose === "kneel" ? 0.95 : 0.06 - s * run * 0.8,
-      elbow: pose === "sit" ? 1.05 : pose === "kneel" ? 1.35 : 0.22 + run * run * 1.3,
+      arm: pose === "sit" ? 0.35 : pose === "kneel" ? 0.95 : cheer ? 2.6 + k * 0.16 : play ? 0.32 + s * 0.1 : 0.06 - s * run * 0.8,
+      elbow: pose === "sit" ? 1.05 : pose === "kneel" ? 1.35 : cheer ? 0.35 : play ? 1.3 - s * 0.16 : 0.22 + run * run * 1.3,
     };
   };
   return {
     run,
-    hip: pose === "stand" ? 0.93 - run * 0.05 + Math.abs(Math.cos(phase)) * 0.05 * run : 0.52,
-    lean: pose === "stand" ? run * 0.2 : pose === "sit" ? 0.06 : 0.22,
+    hip: pose !== "sit" && pose !== "kneel" ? 0.93 - run * 0.05 + Math.abs(Math.cos(phase)) * 0.05 * run : 0.52,
+    lean: play || cheer ? 0.03 : pose === "stand" ? run * 0.2 : pose === "sit" ? 0.06 : 0.22,
     side,
   };
 };

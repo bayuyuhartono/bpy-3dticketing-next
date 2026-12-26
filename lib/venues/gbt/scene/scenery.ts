@@ -178,7 +178,7 @@ export function buildScenery(scene: T.Scene, font: string) {
       o.rotation.y = r;
     }
   }
-  const animate = buildPitchSide(scene, boards);
+  const { ball, animate } = buildPitchSide(scene, boards);
 
-  return { sky, skies, groundMaterial, animate };
+  return { sky, skies, groundMaterial, ball, animate };
 }

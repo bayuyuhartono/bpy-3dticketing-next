@@ -5,6 +5,7 @@ import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { StagyLogo } from "@/components/brand/stagy-logo";
 import { rupiah } from "@/lib/booking/random";
 import { useBooking } from "./booking-context";
+import { MatchName } from "./match-name";
 import { Cart } from "./cart";
 import styles from "./booking.module.css";
 
@@ -31,14 +32,14 @@ export function BookingPanel({ children }: { children: ReactNode }) {
             {match.month.slice(0, 3)}
           </p>
           <h1>
-            {match.home} <small>vs</small> {match.away}
+            <MatchName match={match} />
           </h1>
           <p className={styles.when}>{match.weekday}, {match.day} {match.month} {match.year} · {match.time} WIB<br />{match.venue}</p>
         </div>
       </header>
       <div ref={bodyRef} className={styles.body}>{children}</div>
       <Cart />
-      <p className={styles.disclaimer}>Konsep portofolio, bukan situs tiket resmi. Laga, harga, dan status kursi hanya contoh.</p>
+      <p className={styles.disclaimer}>Konsep portofolio, bukan situs tiket resmi. Acara, harga, dan status kursi hanya contoh.</p>
     </aside>
   );
 }
@@ -62,7 +63,7 @@ export function CategoryList() {
 export function BlockPanel({ block, swatch, children }: { block: string; swatch: string; children?: ReactNode }) {
   const { state, actions, meta } = useBooking();
   const { venue } = meta;
-  const { category, free, seats } = venue.getBlock(block);
+  const { category, free, seats, festival } = venue.getBlock(block);
   const mine = state.cart.filter((c) => c.block === block).length;
 
   return (
@@ -73,26 +74,32 @@ export function BlockPanel({ block, swatch, children }: { block: string; swatch:
         <button className={styles.ghost} aria-label={`${venue.unit} berikutnya`} onClick={() => actions.stepBlock(1)}>›</button>
       </div>
       <div className={styles.facts}>
-        <p className={styles.price}>{rupiah(venue.priceOf(block))}<small>per kursi</small></p>
+        <p className={styles.price}>{rupiah(venue.priceOf(block))}<small>per {festival ? "orang" : "kursi"}</small></p>
         <p className={styles.muted}>
-          {venue.categories[category].name}, {(free - mine).toLocaleString("id-ID")} dari {seats.length.toLocaleString("id-ID")} kursi tersedia
+          {venue.categories[category].name}, {(free - mine).toLocaleString("id-ID")} dari {seats.length.toLocaleString("id-ID")} {festival ? "tiket" : "kursi"} tersedia
         </p>
         <meter className={styles.meter} min={0} max={seats.length} value={free - mine} aria-hidden="true" />
       </div>
       {children}
-      <p className={styles.instruction}>Klik kursi di model 3D, lalu tekan “Lihat dari kursi ini” untuk cek pandangannya.</p>
+      <p className={styles.instruction}>
+        {festival
+          ? "Area berdiri tanpa nomor, posisinya bebas siapa cepat. “Lihat dari area ini” menunjukkan contoh pandangannya."
+          : "Klik kursi di model 3D, lalu tekan “Lihat dari kursi ini” untuk cek pandangannya."}
+      </p>
       <div className={`${styles.row} ${styles.picker}`}>
         <button className={styles.ghost} aria-label="Kurangi jumlah" onClick={() => actions.setQty(-1)}>−</button>
         <span className={styles.qty} aria-live="polite">{state.qty}</span>
         <button className={styles.ghost} aria-label="Tambah jumlah" onClick={() => actions.setQty(1)}>+</button>
-        <button className={`${styles.main} ${styles.grow}`} onClick={actions.autoPick}>Pilihkan kursi</button>
+        <button className={`${styles.main} ${styles.grow}`} onClick={actions.autoPick}>{festival ? "Tambah tiket" : "Pilihkan kursi"}</button>
       </div>
-      <div className={styles.legend}>
-        <span><i className={styles.available} style={{ background: swatch }} />Tersedia</span>
-        <span><i className={styles.sold} />Terjual</span>
-        <span><i style={{ background: "var(--pick)" }} />Pilihanmu</span>
-      </div>
-      <button className={styles.ghost} onClick={actions.home}>Kembali ke denah</button>
+      {festival ? null : (
+        <div className={styles.legend}>
+          <span><i className={styles.available} style={{ background: swatch }} />Tersedia</span>
+          <span><i className={styles.sold} />Terjual</span>
+          <span><i style={{ background: "var(--pick)" }} />Pilihanmu</span>
+        </div>
+      )}
+      <button className={`${styles.ghost} ${styles.back}`} onClick={actions.home}>Kembali ke denah</button>
     </div>
   );
 }

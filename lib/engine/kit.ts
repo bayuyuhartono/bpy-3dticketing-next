@@ -57,3 +57,63 @@ export const beams = (list: Beam[], material: T.Material, parent: T.Object3D, ca
   parent.add(im);
   return im;
 };
+
+export type Point = [number, number, number];
+
+export const glow = (color: T.ColorRepresentation, options: T.MeshBasicMaterialParameters = {}) =>
+  new T.MeshBasicMaterial({ color, side: T.DoubleSide, ...options });
+
+/** add() lalu langsung diposisikan */
+export const put = (g: T.BufferGeometry, m: T.Material, parent: T.Object3D, x = 0, y = 0, z = 0, cast = true) => {
+  const o = add(g, m, parent, cast);
+  o.position.set(x, y, z);
+  return o;
+};
+export const box = (m: T.Material, parent: T.Object3D, x: number, y: number, z: number, w: number, h: number, d: number, cast?: boolean) =>
+  put(new T.BoxGeometry(w, h, d), m, parent, x, y, z, cast);
+
+/** kumpulan segi empat jadi satu geometri; urutan titik berlawanan jarum jam dari depan */
+export const quads = () => {
+  const p: number[] = [], t: number[] = [];
+  const api = {
+    q(a: Point, b: Point, c: Point, d: Point, u0 = 0, u1 = 1, v0 = 0, v1 = 1) {
+      p.push(...a, ...b, ...c, ...a, ...c, ...d);
+      t.push(u0, v0, u1, v0, u1, v1, u0, v0, u1, v1, u0, v1);
+      return api;
+    },
+    /** sama seperti q, dengan UV sendiri di tiap titik */
+    quad([a, b, c, d]: [Point, Point, Point, Point], [ta, tb, tc, td]: [number, number][]) {
+      p.push(...a, ...b, ...c, ...a, ...c, ...d);
+      t.push(...ta, ...tb, ...tc, ...ta, ...tc, ...td);
+      return api;
+    },
+    geo() {
+      const g = new T.BufferGeometry();
+      g.setAttribute("position", new T.Float32BufferAttribute(p, 3));
+      g.setAttribute("uv", new T.Float32BufferAttribute(t, 2));
+      g.computeVertexNormals();
+      return g;
+    },
+  };
+  return api;
+};
+
+export const textTexture = (family: string, s: string, w: number, h: number, bg: string | null, fg: string, style = "800", k = 0.7) =>
+  canvasTexture(w, h, (x) => {
+    if (bg) {
+      x.fillStyle = bg;
+      x.fillRect(0, 0, w, h);
+    }
+    x.fillStyle = fg;
+    x.font = `${style} ${h * k}px ${family}`;
+    x.textAlign = "center";
+    x.textBaseline = "middle";
+    x.fillText(s, w / 2, h * 0.54, w * 0.96);
+  });
+
+export const palette = () => ({
+  white: mat(0xf4f5f7),
+  black: mat(0x22242c),
+  steel: mat(0xaeb4bf, { roughness: 0.4, metalness: 0.6 }),
+});
+export type Palette = ReturnType<typeof palette>;

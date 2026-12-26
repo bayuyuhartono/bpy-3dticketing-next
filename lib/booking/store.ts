@@ -5,7 +5,8 @@ export const MAX_SEATS = 6;
 export const getSeat = (venue: Venue, ref: SeatRef) => venue.getBlock(ref.block).seats[ref.index];
 export const describeSeat = (venue: Venue, ref: SeatRef) => {
   const seat = getSeat(venue, ref);
-  return { area: venue.blockLabel(ref.block), place: `Baris ${seat.row + 1}, kursi ${seat.num}` };
+  const place = venue.getBlock(ref.block).festival ? "Festival, berdiri bebas" : `Baris ${seat.row + 1}, kursi ${seat.num}`;
+  return { area: venue.blockLabel(ref.block), place };
 };
 export const totalOf = (venue: Venue, cart: readonly SeatRef[]) => rupiah(cart.reduce((sum, c) => sum + venue.priceOf(c.block), 0));
 
@@ -50,7 +51,7 @@ export function createBookingStore(venue: Venue) {
     view?.render(state);
     listeners.forEach((l) => l());
   };
-  const overLimit = `Maksimal ${MAX_SEATS} kursi per pesanan.`;
+  const overLimit = `Maksimal ${MAX_SEATS} tiket per pesanan.`;
 
   const open = (block: string) => {
     set({ block, seatView: null, message: "" });

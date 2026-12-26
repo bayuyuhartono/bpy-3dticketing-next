@@ -1,5 +1,6 @@
 import * as T from "three";
 import type { CreateScene } from "@/lib/engine";
+import { createFade } from "@/lib/engine/fade";
 import { SIDES, STANDS, getBlock, middle, point, type CategoryId } from "../model";
 import { crowdDetail } from "../../crowd";
 import { environmentFrom, hallTexture } from "../../sky";
@@ -54,16 +55,8 @@ export const createScene: CreateScene = ({ renderer, font }) => {
   };
   let bloom = 0;
 
-  /* opacity asli tiap material atap, supaya bisa dipulihkan setelah memudar */
-  const shellMaterials = new Map<T.Material, { opacity: number; transparent: boolean }>();
-  const casts = new Map<T.Object3D, boolean>();
-  shell.traverse((o) => {
-    if (!(o instanceof T.Mesh)) return;
-    casts.set(o, o.castShadow);
-    const m = o.material as T.Material;
-    shellMaterials.set(m, { opacity: m.opacity, transparent: m.transparent });
-  });
-  let roofNow = 1, roofWant = 1, roofShadow = true, lit = "";
+  const fade = createFade(shell);
+  let roofWant = 1, lit = "";
 
   return {
     scene,
@@ -141,25 +134,7 @@ export const createScene: CreateScene = ({ renderer, font }) => {
     beforeRender: (pos) => crowdDetail(stands.values(), pos),
     animate(dt, still) {
       const moved = playMatch(dt, still);
-      if (roofNow === roofWant) return moved;
-      roofNow = still ? roofWant : roofNow + Math.sign(roofWant - roofNow) * Math.min(Math.abs(roofWant - roofNow), dt * 2);
-      shell.visible = roofNow > 0.01;
-      for (const [m, original] of shellMaterials) {
-        const transparent = roofNow < 1 || original.transparent;
-        if (m.transparent !== transparent) {
-          m.transparent = transparent;
-          m.needsUpdate = true;
-        }
-        m.opacity = original.opacity * roofNow;
-        m.depthWrite = roofNow > 0.6;
-      }
-      const c = roofNow > 0.5;
-      if (c !== roofShadow) {
-        roofShadow = c;
-        for (const [o, cast] of casts) o.castShadow = c && cast;
-        renderer.shadowMap.needsUpdate = true;
-      }
-      return true;
+      return fade(roofWant, dt, still, () => { renderer.shadowMap.needsUpdate = true; }) || moved;
     },
   };
 };

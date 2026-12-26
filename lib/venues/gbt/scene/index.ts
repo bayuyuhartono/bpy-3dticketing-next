@@ -1,5 +1,6 @@
 import * as T from "three";
 import type { CreateScene } from "@/lib/engine";
+import { mergeStatic } from "@/lib/engine/merge";
 import { parseBlockId } from "../model";
 import { TIERS } from "../geometry";
 import { getBlock } from "../seats";
@@ -46,11 +47,12 @@ export const createScene: CreateScene = ({ renderer, font }) => {
   scene.add(hemi, sun, flood);
 
 
-  const { sky, skies, groundMaterial, animate: playMatch } = buildScenery(scene, font);
+  const { sky, skies, groundMaterial, ball, animate: playMatch } = buildScenery(scene, font);
   const { stands, pickables, rails } = buildStands(scene, font);
   buildFacade(scene, rails, font);
   const { roof, materials: roofMaterials, glow } = buildRoof(scene, font);
   buildOutside(scene);
+  mergeStatic(scene, [sky, ball, roof, ...pickables]);
 
   const reflections = { day: environmentFrom(renderer, skies.day), night: environmentFrom(renderer, skies.night) };
   scene.environment = reflections.day;

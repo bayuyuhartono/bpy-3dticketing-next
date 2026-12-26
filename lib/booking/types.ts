@@ -13,6 +13,7 @@ export interface Block<S extends Seat = Seat> {
   category: string;
   seats: S[];
   free: number;
+  /** area berdiri tanpa nomor; `seats` hanya dipakai untuk kapasitas dan contoh pandangan */ festival?: boolean;
 }
 export interface Category {
   name: string;
@@ -20,7 +21,8 @@ export interface Category {
   priceLabel: string;
 }
 export interface Match {
-  home: string; away: string;
+  /** tim tuan rumah, atau nama acara kalau bukan pertandingan */ home: string;
+  away?: string;
   weekday: string; day: string; month: string; year: string; time: string;
   venue: string;
 }

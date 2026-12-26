@@ -87,7 +87,7 @@ const createRig = () => {
       swing(l.thigh, j.thigh, l.k * (kind === "sit" ? 0.14 : 0.03));
       swing(l.calf, j.thigh - j.knee, 0);
       swing(l.arm, j.arm + lean * 0.5, l.k * (0.2 + run * 0.08));
-      swing(l.fore, j.arm + j.elbow, -l.k * (kind === "stand" ? 0.02 : 0.25));
+      swing(l.fore, j.arm + j.elbow, -l.k * (kind === "stand" || kind === "cheer" ? 0.02 : 0.25));
       turn[l.foot].setFromAxisAngle(X, kind === "kneel" && l.k < 0 ? 1.2 : Math.max(0, j.knee - j.thigh) * 0.8 * run);
       set.add(l.foot);
     }
@@ -101,7 +101,7 @@ const createRig = () => {
       else list[i].quaternion.multiplyQuaternions(inv.copy(world[b.parent]).invert(), world[i]);
       list[i].position.copy(offset[i]);
     });
-    list[0].position.y += kind === "stand" ? hip - 0.93 : kind === "sit" ? 0.54 - 0.895 : 0.47 - 0.895;
+    list[0].position.y += kind !== "sit" && kind !== "kneel" ? hip - 0.93 : kind === "sit" ? 0.54 - 0.895 : 0.47 - 0.895;
   };
 
   const make = () => {
@@ -226,15 +226,15 @@ export const createHuman = (o: { body: "soccer" | "basket"; look: Look; head: nu
   return { root, pose: (kind: Pose, phase = 0, stride = 0) => rig!.pose(list, kind, phase, stride) };
 };
 
-/* ---------- Penonton dekat (dipanggang duduk, instanced) ---------- */
-let seated: Record<string, T.BufferGeometry> | undefined;
-export const seatedGeometry = (name: "soccerLow" | "headALow" | "headBLow" | "headCLow") => {
+/* ---------- Penonton dekat (posenya dipanggang, instanced) ---------- */
+const baked = new Map<string, T.BufferGeometry>();
+export const bakedGeometry = (name: "soccerLow" | "headALow" | "headBLow" | "headCLow", pose: Pose) => {
   /* model aslinya 1,80 m; penonton dibuat sekitar 1,66 m */
-  seated ??= {};
-  if (seated[name]) return seated[name];
+  const key = `${name} ${pose}`, ready = baked.get(key);
+  if (ready) return ready;
   rig ??= createRig();
   const { list, skeleton } = rig.make(), source = assets!.geometry[name];
-  rig.pose(list, "sit");
+  rig.pose(list, pose);
   list[0].updateMatrixWorld(true);
   const mesh = new T.SkinnedMesh(source);
   mesh.bind(skeleton, new T.Matrix4());
@@ -245,7 +245,8 @@ export const seatedGeometry = (name: "soccerLow" | "headALow" | "headBLow" | "he
   g.setAttribute("uv", source.attributes.uv);
   g.setIndex(source.index);
   g.computeVertexNormals();
-  return (seated[name] = g);
+  baked.set(key, g);
+  return g;
 };
 
 const SEED = `
@@ -253,7 +254,7 @@ const SEED = `
   vec3 seedTint() { float s = fract(vSeed * 7.3); return s < .3 ? vec3(1.) : s < .6 ? vec3(.8, .74, .7) : s < .85 ? vec3(.92, .88, .85) : vec3(.66, .58, .54); }`;
 type Shader = Parameters<T.Material["onBeforeCompile"]>[0];
 /** Warna instance = baju; celana, lengan, dan warna kulit diacak dari posisi kursi. */
-export const seatedMaterial = (part: "soccer" | "headA" | "headB" | "headC", sway: (s: Shader) => void) => {
+export const crowdMaterial = (part: "soccer" | "headA" | "headB" | "headC", sway: (s: Shader) => void) => {
   const m = surface(part), body = part === "soccer";
   m.onBeforeCompile = (s) => {
     sway(s);

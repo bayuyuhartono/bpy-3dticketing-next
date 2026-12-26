@@ -67,7 +67,6 @@ export function createEngine({ venue, createScene, stage, tooltip, renderer, fon
   let state = createInitialState(venue);
 
   stage.append(renderer.domElement);
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFSoftShadowMap;
   renderer.shadowMap.autoUpdate = false;
@@ -139,6 +138,7 @@ export function createEngine({ venue, createScene, stage, tooltip, renderer, fon
     pins.clear();
     if (!state.seatView)
       for (const c of state.cart) {
+        if (venue.getBlock(c.block).festival) continue;
         const q = getSeat(venue, c), o = new T.Mesh(pinGeometry, pinMaterial);
         o.position.set(q.x, q.y + lift, q.z);
         pins.add(o);
@@ -182,6 +182,7 @@ export function createEngine({ venue, createScene, stage, tooltip, renderer, fon
     return hit ? (hit.object.userData.block as string) : null;
   };
   const hitSeat = (x: number, y: number, tolerance: number) => {
+    if (venue.getBlock(state.block!).festival) return -1;
     let best = -1, bestD = tolerance * tolerance;
     venue.getBlock(state.block!).seats.forEach((q, k) => {
       tv.set(q.x, q.y + content.seatHitHeight, q.z).project(cam);
@@ -261,10 +262,10 @@ export function createEngine({ venue, createScene, stage, tooltip, renderer, fon
       shade();
     }
     if (!id) return null;
-    const { category, free } = venue.getBlock(id);
+    const { category, free, festival } = venue.getBlock(id);
     /* GBT: kategori sudah jelas dari nama sektor */
     const prefix = gateway ? `${venue.categories[category].name}, ` : "";
-    return [venue.blockLabel(id), `${prefix}${rupiah(venue.priceOf(id))}, ${free} kursi tersedia`];
+    return [venue.blockLabel(id), `${prefix}${rupiah(venue.priceOf(id))}, ${free} ${festival ? "tiket" : "kursi"} tersedia`];
   };
 
   const onPointerDown = (e: PointerEvent) => {
@@ -340,6 +341,7 @@ export function createEngine({ venue, createScene, stage, tooltip, renderer, fon
 
   /* ---------- Loop: hanya menggambar kalau ada yang berubah ---------- */
   let last = performance.now(), frame = 0, drawn = 0;
+  const seenPos = V3(), seenLook = V3(); // kamera di frame terakhir
   const tick = (now: number) => {
     frame = requestAnimationFrame(tick);
     const dt = Math.max(0, Math.min(0.1, (now - last) / 1000));
@@ -355,17 +357,24 @@ export function createEngine({ venue, createScene, stage, tooltip, renderer, fon
     }
     if (spin && !document.hidden && !state.checkout) rotate(-dt * content.spinSpeed, 0);
     if (content.animate(dt, still)) dirty = true;
-    if (!dirty) return;
+    if (post.settled(now)) dirty = true;
+    if (!dirty) {
+      drawn = 0;
+      return;
+    }
     dirty = false;
     content.beforeRender?.(pos, look);
     cam.position.copy(pos);
     cam.lookAt(look);
+    const moving = cam.fov !== fov || !seenPos.equals(pos) || !seenLook.equals(look);
+    seenPos.copy(pos);
+    seenLook.copy(look);
     if (cam.fov !== fov) {
       cam.fov = fov;
       cam.updateProjectionMatrix();
     }
-    post.render(pos.distanceTo(look), content.bloom(), drawn ? now - drawn : 0);
-    drawn = fly || spin ? now : 0; // hanya ukur saat tiap frame memang digambar
+    post.render({ now, moving, ms: moving && drawn ? now - drawn : 0, distance: pos.distanceTo(look), strength: content.bloom() });
+    drawn = moving ? now : 0; // hanya ukur saat tiap frame memang digambar
   };
   content.apply(state);
   renderer.shadowMap.needsUpdate = true;

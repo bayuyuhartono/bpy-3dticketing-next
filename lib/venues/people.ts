@@ -55,7 +55,7 @@ const buildModels = (scene: T.Scene, people: Person[]): Parts => {
   return {
     pose(p, phase, stride) {
       const human = models.get(p)!;
-      human.pose("stand", phase, stride);
+      human.pose(p.pose, phase, stride);
       p.at.decompose(human.root.position, human.root.quaternion, human.root.scale);
     },
     commit() {},
@@ -92,7 +92,7 @@ const buildShapes = (scene: T.Scene, people: Person[]): Parts => {
   const live = make(true);
   return {
     pose(p, phase, stride) {
-      figure("stand", phase, stride).forEach((s, k) => {
+      figure(p.pose, phase, stride).forEach((s, k) => {
         const { shape, index } = p.slots[k];
         live[shape].setMatrixAt(index, m.multiplyMatrices(p.at, s.matrix));
       });
@@ -133,7 +133,7 @@ export const createPeople = (size = 1.06, simple = false) => {
     blobs.frustumCulled = false;
     movers.forEach((p, i) => {
       p.shadow = i;
-      blobs.setMatrixAt(i, m.makeTranslation(p.at.elements[12], 0.06, p.at.elements[14]));
+      blobs.setMatrixAt(i, m.makeTranslation(p.at.elements[12], p.at.elements[13] + 0.06, p.at.elements[14]));
     });
     scene.add(blobs);
 
@@ -142,7 +142,7 @@ export const createPeople = (size = 1.06, simple = false) => {
         const tall = V3().setFromMatrixScale(p.at).x;
         p.at = placed(x, p.at.elements[13], z, ry, tall);
         parts.pose(p, phase, stride);
-        blobs.setMatrixAt(p.shadow, m.makeTranslation(x, 0.06, z));
+        blobs.setMatrixAt(p.shadow, m.makeTranslation(x, p.at.elements[13] + 0.06, z));
       },
       commit() {
         parts.commit();

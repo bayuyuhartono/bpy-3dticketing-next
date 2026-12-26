@@ -31,7 +31,7 @@ export function Cart() {
       </ul>
       <div className={`${styles.row} ${styles.sum}`}>
         <div>
-          <span className={styles.count}>{cart.length ? `${cart.length} kursi` : "Belum ada kursi"}</span>
+          <span className={styles.count}>{cart.length ? `${cart.length} tiket` : "Belum ada tiket"}</span>
           <div className={styles.total}>{totalOf(meta.venue, cart)}</div>
         </div>
         <button className={styles.main} disabled={!cart.length} onClick={actions.openCheckout}>Lanjut</button>

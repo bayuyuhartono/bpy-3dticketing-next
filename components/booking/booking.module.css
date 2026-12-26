@@ -1,5 +1,5 @@
 /* Bahasa visual: papan penunjuk stadion dan sobekan tiket.
-   Sudut tegas, garis tipis, angka besar. Tema dasar GBT, tema .dbl di bawahnya. */
+   Sudut tegas, garis tipis, angka besar. Tema dasar GBT, tema .dbl dan .jx di bawahnya. */
 .root {
   --paper: #f3f4ee; --ink: #0d2a22; --mut: #52665f; --rule: #cbd2ca; --soft: #e6e9e0;
   --band: #06382f; --band-ink: #fff; --flag: #ffd21f; --flag-ink: #10180a;
@@ -11,6 +11,11 @@
   --paper: #fff; --ink: #161a45; --mut: #575c82; --rule: #d3d6e8; --soft: #eef0f8;
   --band: #252e8c; --flag: #ff7a2f; --flag-ink: #1c0d03;
   --action: #252e8c; --action-ink: #fff; --pick: #ffd400; --sold: #2b2a31; --page: #c9dcea;
+}
+.jx {
+  --paper: #fff; --ink: #1b1c20; --mut: #5d6068; --rule: #d9dadd; --soft: #f0f1ec;
+  --band: #1b1c20; --flag: #c3d82c; --flag-ink: #14160a;
+  --action: #1b1c20; --action-ink: #d5ea3a; --pick: #c3e01a; --sold: #2b2b31; --page: #c6d3da;
 }
 .root * { box-sizing: border-box; min-width: 0; }
 .root button { cursor: pointer; border: 0; border-radius: 0; background: none; min-height: 44px; }
@@ -67,6 +72,9 @@
 .dbl .map .seatBlock { stroke-width: .4; }
 .root.dbl .map .seatBlock:focus-visible { stroke-width: .8; }
 .dbl .map text { font-size: 2.7px; }
+.jx .map .seatBlock { stroke-width: .3; }
+.root.jx .map .seatBlock:focus-visible { stroke-width: .7; }
+.jx .map text { font-size: 2.3px; }
 .categories { border-top: 1px solid var(--ink); }
 .root .category { display: grid; grid-template-columns: 8px 1fr auto; gap: 12px; align-items: center; width: 100%; text-align: left; padding: 0 20px 0 0; min-height: 46px; border-bottom: 1px solid var(--rule); font-weight: 700; }
 .category i { display: block; align-self: stretch; }
@@ -105,6 +113,7 @@
 .qty { display: grid; place-items: center; min-width: 40px !important; border-block: 1px solid var(--ink); font-size: 18px; font-weight: 800; }
 .picker > .main { margin-left: 8px; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--mut); margin: 14px 0; }
+.instruction + .picker + .back { margin-top: 14px; }
 .legend i { display: inline-block; width: 11px; height: 11px; margin-right: 6px; }
 .legend .available { width: 30px; }
 .legend .sold { background: var(--sold); }
